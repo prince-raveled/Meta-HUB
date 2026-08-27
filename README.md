@@ -8,5 +8,5 @@ what the design cannot support.
 
 
 
-Open [https://meta-hub-liard.vercel.app/]([http://localhost:3000](https://meta-hub-liard.vercel.app/))
+Open [https://meta-hub-liard.vercel.app]([http://localhost:3000](https://meta-hub-liard.vercel.app))
 
