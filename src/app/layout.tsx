@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
@@ -14,31 +14,51 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/*
+ * High stroke contrast, the way classic film title cards were set. Used for
+ * headings only — at body sizes it costs readability on dense technical text.
+ */
+const playfair = Playfair_Display({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
+  // Required so Open Graph image paths resolve to absolute URLs. Override via
+  // NEXT_PUBLIC_SITE_URL when deploying to a real domain.
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  ),
   title: {
-    default: "MetaLearn — Shotgun Metagenomics Education",
+    default: "MetaLearn — A Reproducible Shotgun Metagenomics Pipeline",
     template: "%s | MetaLearn",
   },
   description:
-    "Master shotgun metagenomics from NCBI/ENA downloads through micromamba, GRCh38 host removal, MetaPhlAn 4, and HUMAnN 3. Production Metapipeline commands and outputs.",
+    "A shotgun metagenomics workflow documented as a methods section: exact commands, parameter rationale, QC acceptance criteria, pinned software and database versions, statistical guidance for compositional data, and stated limitations. FastQC, fastp, Bowtie2/GRCh38, MultiQC, MetaPhlAn 4, HUMAnN 3.",
   keywords: [
     "metagenomics",
-    "shotgun sequencing",
+    "shotgun metagenomics",
     "bioinformatics",
-    "metapipeline",
+    "reproducible pipeline",
     "FastQC",
     "fastp",
-    "MetaPhlAn",
-    "HUMAnN",
+    "Bowtie2",
+    "MetaPhlAn 4",
+    "HUMAnN 3",
     "micromamba",
     "microbiome",
-    "GRCh38",
+    "GRCh38 host removal",
+    "compositional data analysis",
+    "CHOCOPhlAn",
+    "UniRef50",
   ],
-  authors: [{ name: "MetaLearn / Metapipeline" }],
+  authors: [{ name: "MetaLearn" }],
   openGraph: {
-    title: "MetaLearn — Shotgun Metagenomics Education",
+    title: "MetaLearn — A Reproducible Shotgun Metagenomics Pipeline",
     description:
-      "Production pipeline from raw FASTQ to taxonomic and functional insights.",
+      "Every command, every parameter with its reason, the thresholds that gate each stage, and what the data cannot support.",
     type: "website",
     images: ["/images/microbiome-hero.png"],
   },
@@ -50,9 +70,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen`}
+        className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} font-sans antialiased min-h-screen`}
       >
         <Navbar />
         <main>{children}</main>

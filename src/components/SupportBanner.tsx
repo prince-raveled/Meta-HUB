@@ -1,36 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Github, Mail, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/data/site";
+import { useRevealRef } from "@/components/Reveal";
 
 export function SupportBanner() {
+  const ref = useRevealRef<HTMLElement>();
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-      className="relative py-12 sm:py-16"
+    <section
+      ref={ref}
+      className="reveal relative py-12 sm:py-16"
       aria-labelledby="support-heading"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-cyan-500/10 via-background/80 to-purple-500/10 p-6 sm:p-10 shadow-2xl shadow-cyan-500/5">
-          <div
-            className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-cyan-400/10 blur-3xl pointer-events-none"
-            aria-hidden="true"
-          />
-          <div
-            className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-purple-500/10 blur-3xl pointer-events-none"
-            aria-hidden="true"
-          />
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-6 sm:p-10">
 
           <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="flex gap-4 max-w-2xl">
-              <div className="shrink-0 p-3 rounded-xl bg-cyan-500/15 border border-cyan-500/25 h-fit">
-                <Info className="w-6 h-6 text-cyan-300" />
+              <div className="shrink-0 p-2.5 rounded-lg bg-brand-soft border border-brand/25 h-fit">
+                <Info className="w-6 h-6 text-brand-strong" />
               </div>
               <div>
                 <h2
@@ -66,6 +56,6 @@ export function SupportBanner() {
           </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

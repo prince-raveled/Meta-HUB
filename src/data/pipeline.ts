@@ -50,6 +50,18 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "wget -c continues interrupted downloads; aria2c -x 16 gives ~11 MiB/s parallel downloads.",
       "Healthy: SRR6303066 (~520M + 528M). Disease: SRR6303059 (~28M + 29M per pair).",
     ],
+    rationale:
+      "Public archives are the reproducibility substrate of the field: an accession lets anyone recover your exact input. Record the accession, the retrieval date, and the checksum — the archive can be updated, and 'downloaded from ENA' is not a reproducible statement on its own.",
+    checkpoints: [
+      "Every FASTQ matches the MD5 published in the ENA fastq_md5 field.",
+      "Read counts in the run manifest match what the file actually contains.",
+      "Both _1 and _2 exist for every run; a missing mate breaks every downstream step.",
+    ],
+    caveats: [
+      "The two runs in this example differ ~18× in file size (≈520 MB vs ≈28 MB per mate). Depth that unequal is itself a confounder — differences in detected richness between them are expected on technical grounds alone.",
+      "SRA-submitted metadata is often incomplete or wrong. Verify library layout and instrument against the publication rather than trusting the TSV.",
+    ],
+    citations: ["quince2017", "shallow"],
   },
   {
     id: "directory-setup",
@@ -126,6 +138,19 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "FastQC on raw reads is always the first QC step in the pipeline.",
       "Use -t 4 for 4 threads; redirect stderr to logs/fastqc_raw.err for debugging.",
     ],
+    rationale:
+      "Establishes the baseline every later stage is measured against. Without a raw-read report you cannot show that trimming improved anything, and you cannot distinguish a library that arrived damaged from one your pipeline damaged.",
+    checkpoints: [
+      "Median per-base quality stays at or above Q30 through the read body.",
+      "Adapter content is either absent or clearly localised to read ends.",
+      "Read counts match the archive manifest.",
+    ],
+    caveats: [
+      "FastQC thresholds were designed for single-genome resequencing. Metagenomes routinely fail 'Per sequence GC content' and 'Sequence duplication levels' because the sample genuinely contains many genomes at different GC contents and abundances. These are not defects.",
+      "Treat a red module as a prompt to investigate, never as grounds to discard a sample.",
+    ],
+    citations: ["fastqc", "bestpractice"],
+    runtime: "≈2–5 min per paired sample at 4 threads (10 M read pairs).",
   },
   {
     id: "fastp",
@@ -172,6 +197,39 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "Trimming removes noise but is NOT the same as host contamination removal.",
       "Output naming: ${sample}_R1.trim.fastq.gz keeps pairs identifiable.",
     ],
+    rationale:
+      "Adapter read-through and low-quality tails create spurious alignments. In marker-gene profiling those become false taxonomic assignments, so trimming is a correctness step rather than a cosmetic one.",
+    parameters: [
+      {
+        flag: "--detect_adapter_for_pe",
+        rationale:
+          "Infers adapters from read-pair overlap rather than assuming a TruSeq library. Set it explicitly so the behaviour is recorded in your command history.",
+      },
+      {
+        flag: "-l",
+        value: "15 (default)",
+        rationale:
+          "Minimum retained length. Short reads map ambiguously; many metagenomics protocols raise this to 50.",
+        sensitive: true,
+      },
+      {
+        flag: "-w",
+        value: "4",
+        rationale:
+          "Worker threads. fastp becomes I/O bound past roughly 8, so higher values rarely pay off.",
+      },
+    ],
+    checkpoints: [
+      "Read retention above 80% of input pairs (fastp JSON → filtering_result).",
+      "Adapter content below 1% in the post-trim FastQC report.",
+      "Both mates retained in equal numbers — unequal counts mean the pairing broke.",
+    ],
+    caveats: [
+      "Aggressive quality trimming shortens reads, and shorter reads match fewer marker genes. The effect is not uniform across taxa, so over-trimming biases community composition rather than simply losing data.",
+      "Apply identical trimming settings to every sample in a study. Per-sample tuning introduces a technical difference that tracks whatever you tuned against.",
+    ],
+    citations: ["fastp", "fastp2"],
+    runtime: "≈3–8 min per paired sample at 4 threads.",
   },
   {
     id: "fastqc-trimmed",
@@ -242,6 +300,42 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "GRCh38 from GENCODE release 43 is the standard human reference.",
       "--un-conc-gz writes unmapped pairs; -S /dev/null discards aligned SAM.",
     ],
+    rationale:
+      "Three separate reasons, only one of which is computational. Host reads waste compute in translated search; they can be misassigned to microbial references and inflate false positives; and removing them is frequently a condition of data deposition under human-subjects approvals.",
+    parameters: [
+      {
+        flag: "--very-sensitive",
+        value: "-D 20 -R 3 -N 0 -L 20 -i S,1,0.50",
+        rationale:
+          "A missed host read is costlier than a slow alignment — it survives into profiling and may be assigned to a microbial clade.",
+        sensitive: true,
+      },
+      {
+        flag: "--un-conc-gz",
+        value: "..._nohost_R%.fastq.gz",
+        rationale:
+          "Retains pairs where neither mate aligned concordantly. The % expands to 1 and 2, so one flag writes both outputs.",
+        sensitive: true,
+      },
+      {
+        flag: "-S",
+        value: "/dev/null",
+        rationale:
+          "Discards the SAM stream. Retaining alignments for a deep human-associated sample can cost hundreds of GB for output nothing reads.",
+      },
+    ],
+    checkpoints: [
+      "Host alignment rate is plausible for the sample type: stool typically under 5%, biopsy and saliva often 50–90%.",
+      "Non-host depth still meets the requirement of your intended analysis: ≥1–2 M reads for species-level MetaPhlAn, ≥5 M for HUMAnN pathways, ≥20 M for assembly.",
+      "The Bowtie2 summary was captured to a log file, not printed to a terminal and lost.",
+    ],
+    caveats: [
+      "The GENCODE primary assembly excludes ALT contigs and decoys. Reads originating there fail to align and are retained as 'microbial'. The GRCh38 no-alt analysis set, or T2T-CHM13, depletes host more thoroughly.",
+      "Depletion changes the denominator. Report pre- and post-depletion depth so downstream relative abundances stay interpretable.",
+      "Observed here: 0.08% host in the healthy run against 4.73% in the disease run. Both are normal for stool; the difference is consistent with mucosal shedding and is not a QC failure.",
+    ],
+    citations: ["bowtie2", "gencode", "hostdepletion"],
+    runtime: "≈20–60 min per sample at 8 threads; index build is a one-off ~1–2 h.",
   },
   {
     id: "fastqc-nohost",
@@ -338,6 +432,47 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "CHOCOPhlAn vJan2025 database is ~33 GB; use --offline after install.",
       "MetaPhlAn ignores human reads at marker level; host removal still recommended for HUMAnN.",
     ],
+    rationale:
+      "Clade-specific markers make taxonomy tractable: instead of classifying every read against every genome, only reads hitting the ~1 M marker set are considered. MetaPhlAn 4 extends this to species-level genome bins (SGBs), so uncultured lineages get reported rather than silently discarded.",
+    parameters: [
+      {
+        flag: "-x",
+        value: "mpa_vJan25_CHOCOPhlAnSGB_202503",
+        rationale:
+          "Pins the marker database release — the single most important reproducibility parameter here. The same reads against a different release yield different clade names and abundances.",
+        sensitive: true,
+      },
+      {
+        flag: "--unclassified_estimation",
+        rationale:
+          "Reports the fraction with no marker match. Without it abundances are renormalised over detected clades only, which silently overstates what was identified.",
+        sensitive: true,
+      },
+      {
+        flag: "-t",
+        value: "rel_ab_w_read_stats",
+        rationale:
+          "Adds estimated read counts beside relative abundance. Several differential-abundance methods require counts; the default gives percentages only.",
+        sensitive: true,
+      },
+      {
+        flag: "--bowtie2out",
+        rationale:
+          "Caches read-to-marker alignments so re-running with a different output type takes seconds instead of repeating the mapping.",
+      },
+    ],
+    checkpoints: [
+      "Unclassified fraction below roughly 20–30% for human gut samples.",
+      "Detected species count is plausible for the body site — a healthy adult stool sample typically yields 50–200 species.",
+      "The database release string is recorded next to the results.",
+    ],
+    caveats: [
+      "MetaPhlAn estimates relative abundance of cells, not of reads. Its output is not directly comparable to k-mer classifiers such as Kraken2, which report read proportions.",
+      "Taxa absent from CHOCOPhlAn cannot be reported at all — they fall into the unclassified fraction rather than surfacing as novel.",
+      "Output is compositional. Do not run t-tests or Pearson correlations on these percentages; see the statistics section on the Methods page.",
+    ],
+    citations: ["metaphlan4", "cami2", "sun2021bench", "compositional"],
+    runtime: "≈10–40 min per sample at 8 threads, once the database is cached.",
   },
   {
     id: "humann",
@@ -378,6 +513,49 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "178,924 gene families detected; 53% reads unaligned after translated search.",
       "humann_regroup_table uses uniref50_rxn (not uniref50_ko) for reaction-level summaries.",
     ],
+    rationale:
+      "Taxonomy answers who is present; it does not tell you what the community can do. Two samples with different species can carry near-identical metabolic capacity, and function is often the more stable signal. HUMAnN quantifies that capacity as gene families and MetaCyc pathway abundances.",
+    parameters: [
+      {
+        flag: "--taxonomic-profile",
+        value: "*_profile.txt",
+        rationale:
+          "Reuses an existing MetaPhlAn profile instead of re-running the prescreen. This is the right way to skip duplicated work while keeping species stratification.",
+        sensitive: true,
+      },
+      {
+        flag: "--bypass-nucleotide-search",
+        rationale:
+          "Skips ChocoPhlAn and its ~16 GB download. The cost is real: species-stratified output is lost and every read is routed to translated search, which usually increases wall-clock time.",
+        sensitive: true,
+      },
+      {
+        flag: "--protein-database",
+        value: "uniref50 | uniref90",
+        rationale:
+          "UniRef90 is the HUMAnN default and resolves function more finely for well-characterised communities such as human gut. UniRef50 clusters harder — more sensitive, coarser annotation.",
+        sensitive: true,
+      },
+      {
+        flag: "--remove-temp-output",
+        rationale:
+          "Intermediate DIAMOND and Bowtie2 files can several times exceed the input FASTQ. Keep them only while debugging.",
+      },
+    ],
+    checkpoints: [
+      "Gene family output is non-empty and the count is plausible (order 10^5 for a deep gut sample).",
+      "Unaligned fraction is recorded — if it exceeds ~50%, functional coverage is partial and should be reported as such.",
+      "Tables were normalised with humann_renorm_table before any cross-sample comparison.",
+    ],
+    caveats: [
+      "Gene families are reported in RPK, which scales with library size. Comparing raw RPK across samples compares sequencing depth, not biology.",
+      "Pathway abundance is inferred from gene presence against MetaCyc. It describes genomic potential, not expressed or active metabolism — that requires metatranscriptomics.",
+      "In this run 53% of reads were unaligned after translated search. That is common with UniRef50 at moderate depth and means the functional picture is incomplete, not that the run failed.",
+      "Concatenating samples before running HUMAnN destroys within-group variance and makes statistical testing impossible. Run per sample and combine with humann_join_tables.",
+    ],
+    citations: ["biobakery3", "diamond", "uniref", "metacyc"],
+    runtime:
+      "≈15 h for a large sample in protein-only mode at 4 threads. The tiered search is usually faster because most reads resolve before DIAMOND.",
   },
   {
     id: "insights",
@@ -398,6 +576,21 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "Species-resolved gene attribution requires full HUMAnN (no bypass flags).",
       "Organize final deliverables in results/section0 (QC), section2 (MetaPhlAn), section3 (HUMAnN).",
     ],
+    rationale:
+      "This is where a table becomes a claim, and where most methodological errors are made. The profiling steps are largely mechanical; the analysis decisions taken here determine whether a difference between groups means anything.",
+    checkpoints: [
+      "Prevalence and abundance filters were fixed before group labels were consulted.",
+      "Abundances were CLR-transformed, or a compositional method was used, before testing.",
+      "Group separation was tested with PERMANOVA and dispersion checked with betadisper.",
+      "At least two differential-abundance methods were run and their agreement reported.",
+      "P-values were FDR-corrected across the whole feature set.",
+    ],
+    caveats: [
+      "Relative abundances are compositional: they sum to a constant, so one taxon rising forces others to appear to fall. Standard tests on proportions inflate false positives.",
+      "With one sample per group there is no within-group variance, so no test is possible. Treat single-sample output as a pipeline check, not a result.",
+      "Relative abundance is not absolute abundance. If total microbial load differs between groups — common with inflammation or antibiotics — proportional shifts can invert the direction of the real change.",
+    ],
+    citations: ["compositional", "nearing2022", "ancombc", "aldex2", "rarefy"],
   },
 ];
 

@@ -5,11 +5,35 @@ export const keyInsights = {
   studyId: siteConfig.studyExample,
   healthyRun: siteConfig.sampleIds.healthy,
   diseaseRun: siteConfig.sampleIds.disease,
+  /**
+   * Observed values from the worked example. Each carries its interpretation —
+   * a number without one is decoration.
+   */
   stats: [
-    { label: "Healthy host alignment", value: "0.08%" },
-    { label: "Disease host alignment", value: "4.73%" },
-    { label: "MetaPhlAn database", value: "~33 GB" },
-    { label: "HUMAnN runtime (large sample)", value: "~15 hrs" },
+    {
+      label: "Host alignment, healthy",
+      value: "0.08%",
+      reading:
+        "Typical for stool. Almost all sequenced DNA is microbial, so depletion costs little depth.",
+    },
+    {
+      label: "Host alignment, disease",
+      value: "4.73%",
+      reading:
+        "Roughly 60× higher, but still low in absolute terms. Consistent with mucosal shedding — not a QC failure.",
+    },
+    {
+      label: "CHOCOPhlAn SGB release",
+      value: "~33 GB",
+      reading:
+        "mpa_vJan25. Profiles from different releases are not comparable and must not be merged.",
+    },
+    {
+      label: "HUMAnN translated search",
+      value: "~15 h",
+      reading:
+        "Protein-only mode routes every read to DIAMOND, so bypassing nucleotide search costs time rather than saving it.",
+    },
   ],
 };
 
@@ -17,6 +41,7 @@ export const navLinks = [
   { href: "/learn", label: "Learn" },
   { href: "/workflow", label: "Workflow" },
   { href: "/tools", label: "Tools" },
+  { href: "/methods", label: "Methods" },
   { href: "/research", label: "Research" },
   { href: "/about", label: "About" },
 ];
@@ -111,6 +136,41 @@ export const tools: Tool[] = [
       { title: "FastQC Project", url: "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/" },
     ],
     category: "qc",
+    version: "0.12.1",
+    citations: ["fastqc", "bestpractice"],
+    parameters: [
+      {
+        flag: "-t",
+        value: "4",
+        rationale:
+          "One thread per input file. FastQC allocates ~250 MB of heap per thread, so raising this on a memory-limited machine causes a Java OOM rather than a speed-up.",
+      },
+      {
+        flag: "-o",
+        value: "output dir",
+        rationale:
+          "FastQC will not create the directory. Run mkdir -p first or the job exits immediately.",
+      },
+      {
+        flag: "--noextract",
+        rationale:
+          "Keeps only the zip archive. Useful when running hundreds of samples, since MultiQC reads the zip directly.",
+      },
+    ],
+    caveats: [
+      "FastQC modules are calibrated for whole-genome resequencing. Metagenomes routinely fail 'Per sequence GC content' and 'Sequence duplication levels' for biological reasons — mixed-GC communities and genuinely abundant organisms — not technical ones.",
+      "A red flag in FastQC is a prompt to look, never an instruction to discard the sample.",
+    ],
+    alternatives: [
+      {
+        name: "seqkit stats",
+        when: "You only need read counts, length distribution, and total bases — far faster than a full FastQC pass.",
+      },
+      {
+        name: "fastp report",
+        when: "fastp already emits before/after QC in one pass, which can replace the raw and trimmed FastQC runs.",
+      },
+    ],
   },
   {
     id: "fastp",
@@ -140,6 +200,55 @@ export const tools: Tool[] = [
     ],
     references: [{ title: "fastp GitHub", url: "https://github.com/OpenGene/fastp" }],
     category: "qc",
+    version: "1.0.1",
+    citations: ["fastp", "fastp2"],
+    parameters: [
+      {
+        flag: "--detect_adapter_for_pe",
+        rationale:
+          "Infers the adapter sequence from overlapping read pairs instead of assuming TruSeq. Worth setting explicitly — for paired-end input fastp otherwise relies on per-read overlap analysis alone.",
+      },
+      {
+        flag: "-q / -u",
+        value: "15 / 40",
+        rationale:
+          "Default quality floor: a base below Q15 is unqualified, and a read is dropped once more than 40% of its bases are. Adequate for modern Illumina chemistry.",
+        sensitive: true,
+      },
+      {
+        flag: "-l",
+        value: "15",
+        rationale:
+          "Minimum retained length. Very short reads map ambiguously and inflate false positives in marker-based profiling; raising this to 50 is common for metagenomics.",
+        sensitive: true,
+      },
+      {
+        flag: "-w",
+        value: "4",
+        rationale:
+          "Worker threads. fastp is I/O bound past ~8 threads on spinning disks, so more rarely helps.",
+      },
+      {
+        flag: "--cut_front / --cut_tail",
+        rationale:
+          "Sliding-window quality trimming. Off by default and best left off unless FastQC shows a genuine quality collapse — aggressive trimming shortens reads and biases which taxa still map.",
+        sensitive: true,
+      },
+    ],
+    caveats: [
+      "Trimming is not decontamination. fastp removes adapters and poor-quality bases; it does nothing about host DNA, reagent contaminants, or index hopping.",
+      "Over-trimming is a real risk in metagenomics: shorter reads map to fewer marker genes, which systematically depresses the detection of low-abundance taxa.",
+    ],
+    alternatives: [
+      {
+        name: "Trimmomatic",
+        when: "You need to reproduce an older published pipeline that specified it.",
+      },
+      {
+        name: "bbduk (BBTools)",
+        when: "You want k-mer based contaminant removal (PhiX, spike-ins) in the same pass as trimming.",
+      },
+    ],
   },
   {
     id: "bowtie2",
@@ -173,6 +282,61 @@ export const tools: Tool[] = [
       { title: "GENCODE GRCh38", url: "https://www.gencodegenes.org/human/" },
     ],
     category: "host-removal",
+    version: "2.5.4",
+    citations: ["bowtie2", "gencode", "hostdepletion"],
+    parameters: [
+      {
+        flag: "--very-sensitive",
+        value: "-D 20 -R 3 -N 0 -L 20 -i S,1,0.50",
+        rationale:
+          "Maximises the chance of catching a human read. A missed host read is worse than a slow alignment: it survives into profiling and can be misassigned to a microbial clade.",
+        sensitive: true,
+      },
+      {
+        flag: "--un-conc-gz",
+        value: "..._nohost_R%.fastq.gz",
+        rationale:
+          "Writes pairs where neither mate aligned concordantly — the microbial fraction. The % is replaced by 1 and 2, so one flag produces both output files.",
+        sensitive: true,
+      },
+      {
+        flag: "-S",
+        value: "/dev/null",
+        rationale:
+          "Discards the SAM stream. Keeping the alignments for a deep human-associated sample can cost hundreds of gigabytes for output nothing downstream reads.",
+      },
+      {
+        flag: "-p",
+        value: "8",
+        rationale:
+          "Alignment threads. Scales close to linearly; the index must fit in RAM (~4 GB for GRCh38).",
+      },
+      {
+        flag: "2>",
+        value: "logs/*.log",
+        rationale:
+          "Bowtie2 writes its alignment summary to stderr. That summary is your host-contamination measurement — capture it or you lose the number.",
+      },
+    ],
+    caveats: [
+      "The GENCODE primary assembly omits ALT contigs and decoy sequences. Reads from those regions fail to align and are retained as 'microbial'. The GRCh38 no-alt analysis set, or T2T-CHM13, depletes host more completely.",
+      "Host depletion is often a data-sharing requirement, not merely an optimisation: many IRB approvals and controlled-access policies require human reads be removed before deposition.",
+      "Removing host reads changes the denominator. Report both pre- and post-depletion depth so relative abundances remain interpretable.",
+    ],
+    alternatives: [
+      {
+        name: "Bowtie2 vs BWA-MEM",
+        when: "BWA-MEM is faster for long or high-identity reads; Bowtie2's --un-conc-gz makes paired-end depletion a one-liner, which is why it is used here.",
+      },
+      {
+        name: "Kraken2 host filter",
+        when: "You want depletion against many host genomes at once and can afford the memory for the index.",
+      },
+      {
+        name: "hostile",
+        when: "You want a maintained, single-command wrapper that handles index download and paired output for you.",
+      },
+    ],
   },
   {
     id: "multiqc",
@@ -193,6 +357,32 @@ export const tools: Tool[] = [
     ],
     references: [{ title: "MultiQC GitHub", url: "https://github.com/MultiQC/MultiQC" }],
     category: "reporting",
+    version: "1.32",
+    citations: ["multiqc"],
+    parameters: [
+      {
+        flag: "-m",
+        value: "fastqc,fastp",
+        rationale:
+          "Restricts parsing to the modules you actually ran. On a large project directory this turns a multi-minute scan into seconds.",
+      },
+      {
+        flag: "-d --dirs-depth",
+        value: "2",
+        rationale:
+          "Prefixes sample names with parent directory names. Without it, raw / trimmed / host-removed FastQC runs of the same sample collide into one indistinguishable row.",
+        sensitive: true,
+      },
+      {
+        flag: "--interactive",
+        rationale:
+          "Forces plotly plots even above the sample-count threshold where MultiQC switches to flat images.",
+      },
+    ],
+    caveats: [
+      "MultiQC infers sample identity from filenames. Inconsistent naming across pipeline stages silently produces duplicate or merged rows — the single most common cause of a confusing report.",
+      "multiqc_data/*.txt files are the machine-readable version of every plot. Use those for figures rather than screenshotting the HTML.",
+    ],
   },
   {
     id: "metaphlan",
@@ -225,6 +415,65 @@ export const tools: Tool[] = [
       { title: "MetaPhlAn 4", url: "https://github.com/biobakery/MetaPhlAn" },
     ],
     category: "profiling",
+    version: "4.2.4",
+    citations: ["metaphlan4", "cami2", "sun2021bench"],
+    parameters: [
+      {
+        flag: "-x",
+        value: "mpa_vJan25_CHOCOPhlAnSGB_202503",
+        rationale:
+          "Pins the marker database release. This is the single most important reproducibility parameter in the pipeline — the same reads against a different release give different clade names and different abundances.",
+        sensitive: true,
+      },
+      {
+        flag: "--input_type",
+        value: "fastq",
+        rationale:
+          "Paired files are passed as one comma-separated argument. MetaPhlAn treats them as a single read pool; it does not use pairing information.",
+      },
+      {
+        flag: "--unclassified_estimation",
+        rationale:
+          "Reports the fraction of the community with no marker match. Without it, abundances are renormalised over detected clades only and the profile silently overstates what was actually identified.",
+        sensitive: true,
+      },
+      {
+        flag: "-t",
+        value: "rel_ab_w_read_stats",
+        rationale:
+          "Adds estimated read counts alongside relative abundance. Some downstream methods expect counts; the default rel_ab gives percentages only.",
+        sensitive: true,
+      },
+      {
+        flag: "--bowtie2out",
+        rationale:
+          "Caches the read-to-marker alignment. Re-running with different -t output types then takes seconds instead of repeating the whole mapping.",
+      },
+      {
+        flag: "--nproc",
+        value: "8",
+        rationale: "Threads passed through to the underlying Bowtie2 mapping.",
+      },
+    ],
+    caveats: [
+      "MetaPhlAn estimates the relative abundance of cells, not of reads. Its output is therefore not directly comparable to k-mer classifiers such as Kraken2, which report read proportions.",
+      "Organisms absent from CHOCOPhlAn cannot be reported. They land in the unclassified fraction rather than appearing as novel — a systematic blind spot in under-characterised environments.",
+      "Marker-based alpha diversity is bounded by the database. Never compare diversity values across profilers or across database releases.",
+    ],
+    alternatives: [
+      {
+        name: "Kraken2 + Bracken",
+        when: "You need every read classified, including viruses and eukaryotes, and can supply the RAM for a large index.",
+      },
+      {
+        name: "mOTUs3",
+        when: "You want marker-gene profiling that includes uncharacterised lineages via metagenomic OTUs.",
+      },
+      {
+        name: "Sylph / Salmon-based profilers",
+        when: "You need very fast genome-resolved abundance estimates across large sample collections.",
+      },
+    ],
   },
   {
     id: "humann",
@@ -257,6 +506,57 @@ export const tools: Tool[] = [
       { title: "HUMAnN Documentation", url: "https://huttenhower.sph.harvard.edu/humann/" },
     ],
     category: "profiling",
+    version: "3.9",
+    citations: ["biobakery3", "diamond", "uniref", "metacyc"],
+    parameters: [
+      {
+        flag: "--taxonomic-profile",
+        value: "*_profile.txt",
+        rationale:
+          "Reuses an existing MetaPhlAn profile instead of re-running the prescreen. This is the right way to skip duplicated work while keeping species stratification intact.",
+        sensitive: true,
+      },
+      {
+        flag: "--bypass-nucleotide-search",
+        rationale:
+          "Skips the ChocoPhlAn pangenome step, avoiding a ~16 GB download. The cost is real: species-stratified output is lost, and every read is pushed to translated search, which usually increases wall-clock time.",
+        sensitive: true,
+      },
+      {
+        flag: "--protein-database",
+        value: "uniref50 | uniref90",
+        rationale:
+          "UniRef90 is the HUMAnN default and gives finer functional resolution for well-characterised communities such as human gut. UniRef50 clusters more aggressively — more sensitive, coarser annotation.",
+        sensitive: true,
+      },
+      {
+        flag: "--threads",
+        value: "4–8",
+        rationale:
+          "Passed to DIAMOND and Bowtie2. Translated search is the bottleneck; memory, not cores, is usually the binding constraint.",
+      },
+      {
+        flag: "--remove-temp-output",
+        rationale:
+          "Temporary DIAMOND and Bowtie2 files can exceed the size of the input FASTQ several times over. Keep them only while debugging.",
+      },
+    ],
+    caveats: [
+      "Gene family abundances are reported in RPK — reads per kilobase — which scales with library size. Comparing raw RPK across samples compares sequencing depth, not biology. Normalise with humann_renorm_table first.",
+      "A high unaligned fraction (over half the reads here) is common and means functional coverage is partial. Report it rather than presenting pathway abundances as complete.",
+      "Pathway abundance is defined against MetaCyc and inferred from gene family presence. It is a statement about genomic potential, not about expressed or active metabolism.",
+      "Concatenating samples before running HUMAnN destroys within-group variance and makes statistical testing impossible. Run per sample and join with humann_join_tables.",
+    ],
+    alternatives: [
+      {
+        name: "eggNOG-mapper",
+        when: "You are annotating assembled contigs or MAGs rather than profiling reads.",
+      },
+      {
+        name: "Woltka",
+        when: "You want functional profiles derived from whole-genome alignments with flexible ontology mapping.",
+      },
+    ],
   },
 ];
 

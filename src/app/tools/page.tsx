@@ -6,45 +6,79 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Tools",
   description:
-    "Documentation for FastQC, fastp, MultiQC, MetaPhlAn, and HUMAnN — installation, commands, and interpretation.",
+    "FastQC, fastp, Bowtie2/GRCh38, MultiQC, MetaPhlAn 4, and HUMAnN 3 — installation, parameter rationale, output interpretation, known biases, and alternatives.",
+};
+
+const CATEGORY_LABEL: Record<string, string> = {
+  qc: "Quality control",
+  "host-removal": "Host depletion",
+  profiling: "Profiling",
+  reporting: "Reporting",
 };
 
 export default function ToolsPage() {
   return (
     <div className="pt-24 pb-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto text-center mb-16">
-          <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">
-            Tool <span className="text-gradient">Documentation</span>
+        <div className="max-w-3xl mx-auto mb-14">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-strong mb-3">
+            Tool reference
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-5 tracking-tight">
+            Tools and their{" "}
+            <span className="text-gradient">trade-offs</span>
           </h1>
-          <p className="text-lg text-muted-foreground">
-            Comprehensive guides for each tool in the metagenomics pipeline —
-            overview, installation, commands, output interpretation, and common
-            errors.
+          <p className="text-lg text-foreground/90 leading-relaxed">
+            Each page carries the pinned version, installation, working
+            commands, every parameter with the reason it is set, how to read the
+            output, the biases the tool introduces, and the alternatives worth
+            considering instead.
           </p>
         </div>
 
-        <div className="max-w-4xl mx-auto grid gap-4">
+        <div className="max-w-4xl mx-auto grid gap-3">
           {tools.map((tool) => (
             <Link
               key={tool.id}
               href={`/tools/${tool.id}`}
-              className="group glass rounded-2xl p-6 border border-white/10 hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 flex items-center gap-4"
+              className="group glass rounded-2xl p-5 border border-border hover:border-brand/50 transition-colors duration-200 flex items-center gap-4"
             >
-              <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 group-hover:bg-primary/20 transition-colors shrink-0">
-                <Wrench className="w-6 h-6 text-primary" />
+              <div className="p-3 rounded-xl bg-primary/10 border border-border-strong group-hover:bg-primary/20 transition-colors shrink-0">
+                <Wrench className="w-5 h-5 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="text-xl font-semibold text-foreground group-hover:text-primary transition-colors">
-                  {tool.name}
-                </h2>
-                <p className="text-muted-foreground text-sm mt-1">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <h2 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+                    {tool.name}
+                  </h2>
+                  {tool.version && (
+                    <span className="text-[11px] font-mono text-subtle">
+                      v{tool.version}
+                    </span>
+                  )}
+                  <span className="text-[10px] uppercase tracking-wider text-subtle">
+                    · {CATEGORY_LABEL[tool.category] ?? tool.category}
+                  </span>
+                </div>
+                <p className="text-muted-foreground text-sm mt-0.5">
                   {tool.shortDescription}
                 </p>
               </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+              <ChevronRight className="w-5 h-5 text-subtle group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
             </Link>
           ))}
+        </div>
+
+        <div className="max-w-4xl mx-auto mt-10 rounded-2xl border border-border bg-surface p-6">
+          <h2 className="text-base font-semibold text-foreground mb-2">
+            Upstream documentation is authoritative
+          </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            These pages record how each tool was used here, at the version
+            listed. Flags get deprecated and defaults change between releases —
+            for installation problems and current behaviour, the project&apos;s
+            own repository is the source of truth, and every page links to it.
+          </p>
         </div>
       </div>
     </div>

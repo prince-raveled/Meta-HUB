@@ -1,80 +1,95 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Layers, ChevronRight } from "lucide-react";
-import { pipelineOrder } from "@/data/site";
+import { ChevronRight } from "lucide-react";
+import { pipelineOrder, splitPhaseLabel } from "@/data/site";
+import { useRevealRef } from "@/components/Reveal";
 import { cn } from "@/lib/utils";
 
-const colorMap = {
-  cyan: "border-cyan-500/30 bg-cyan-500/10 text-cyan-300",
-  magenta: "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-300",
-  amber: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  teal: "border-teal-500/30 bg-teal-500/10 text-teal-300",
-  purple: "border-purple-500/30 bg-purple-500/10 text-purple-300",
-  rose: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-};
+const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
+/*
+ * A ruled catalogue rather than a stack of pill badges. The badges encoded
+ * standing through fill — solid for core, outline for optional — but at a
+ * glance that read as arbitrary rather than meaningful. Here every row is
+ * typographically identical and the distinction lives where it belongs: an
+ * italic qualifier, and the weight of the plate numeral.
+ */
 export function PipelineRoadmap() {
+  const ref = useRevealRef<HTMLOListElement>();
+
   return (
     <section
-      className="py-20 sm:py-28 bg-black/30"
+      className="py-20 sm:py-28 bg-wash-lime"
       aria-labelledby="roadmap-heading"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-14 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-purple-500/15 text-purple-300 border border-purple-500/25 mb-4">
-            <Layers className="w-3.5 h-3.5" />
+        <div className="max-w-3xl mx-auto text-center mb-14">
+          <p className="title-card text-[11px] text-brass-700 mb-4">
             Full Metapipeline Order
-          </div>
+          </p>
           <h2
             id="roadmap-heading"
-            className="text-3xl sm:text-4xl font-bold text-foreground mb-4"
+            className="font-display text-3xl sm:text-4xl font-medium text-ink-900 mb-4"
           >
-            The Complete Analysis Roadmap
+            The complete analysis roadmap
           </h2>
-          <p className="text-lg text-muted-foreground">
-            Core QC and read-based profiling are covered in depth on this site.
-            Optional stages extend to MAG reconstruction, AMR detection, strain
-            profiling, and publication-ready visualization.
+          <p className="text-lg text-muted-foreground leading-relaxed">
+            Core QC and read-based profiling are covered in depth here. The
+            optional stages extend to MAG reconstruction, AMR detection, strain
+            profiling, and publication-ready visualisation.
           </p>
         </div>
 
-        <div className="max-w-5xl mx-auto space-y-4">
-          {pipelineOrder.map((phase, index) => (
-            <motion.div
-              key={phase.phase}
-              initial={{ opacity: 0, x: -16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.06 }}
-              className="glass rounded-2xl p-5 sm:p-6 border border-white/10 hover:border-white/20 transition-colors"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+        <ol ref={ref} className="reveal max-w-4xl mx-auto border-t border-border-strong">
+          {pipelineOrder.map((phase, index) => {
+            const { name, optional } = splitPhaseLabel(phase.phase);
+
+            return (
+              <li
+                key={phase.phase}
+                style={{ "--i": index } as React.CSSProperties}
+                className="reveal-item grid grid-cols-[1.75rem_1fr] sm:grid-cols-[3rem_1fr] gap-x-4 sm:gap-x-8 py-6 border-b border-border"
+              >
                 <span
+                  aria-hidden="true"
                   className={cn(
-                    "inline-flex self-start px-3 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider border",
-                    colorMap[phase.color]
+                    "font-display text-lg leading-none pt-[3px] select-none",
+                    optional ? "text-ink-300" : "text-brass-600"
                   )}
                 >
-                  {phase.phase}
+                  {NUMERALS[index]}
                 </span>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-2 flex-1">
-                  {phase.steps.map((step, stepIndex) => (
-                    <span key={step} className="flex items-center gap-2">
-                      <span className="text-sm text-foreground/90">{step}</span>
-                      {stepIndex < phase.steps.length - 1 && (
-                        <ChevronRight
-                          className="w-3.5 h-3.5 text-muted-foreground/50 hidden sm:block"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </span>
-                  ))}
+
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2.5">
+                    <h3 className="title-card text-[11px] text-ink-900">
+                      {name}
+                    </h3>
+                    {optional && (
+                      <span className="font-display italic text-[13px] text-ink-400">
+                        optional
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                    {phase.steps.map((step, stepIndex) => (
+                      <span key={step} className="flex items-center gap-2">
+                        <span className="text-sm text-ink-600">{step}</span>
+                        {stepIndex < phase.steps.length - 1 && (
+                          <ChevronRight
+                            className="w-3 h-3 text-ink-200 shrink-0"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

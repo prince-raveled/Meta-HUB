@@ -1,0 +1,27 @@
+#infinite-grid-menu-canvas, .infinite-menu-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.infinite-menu-root {
+  position: relative;
+  overflow: hidden;
+}
+
+.infinite-menu-overlay {
+  position: absolute;
+  left: 2rem;
+  bottom: 2rem;
+  color: #fff;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.face-title { font-weight: 800; font-size: 1.25rem; }
+.face-description { opacity: 0.85; font-size: 0.95rem; max-width: 32ch; }
+
+/* simple responsive hide on small */
+@media (max-width: 900px) {
+  .infinite-menu-overlay { display: none; }
+}

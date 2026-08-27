@@ -56,36 +56,39 @@ export default function HomePage() {
         className="py-20 sm:py-28 relative"
         aria-labelledby="metagenomics-heading"
       >
-        <div
-          className="absolute inset-0 bg-glow-amber opacity-40 pointer-events-none"
-          aria-hidden="true"
-        />
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
           <SectionHeader
             id="metagenomics-heading"
-            title="What is Metagenomics?"
-            subtitle="Shotgun sequencing captures all DNA — revealing community composition and metabolic potential without culturing."
+            title="What metagenomics measures"
+            subtitle="Sequencing all DNA in a sample gives community composition and metabolic potential without culturing anything."
           />
           <MetagenomicsDiagram steps={metagenomicsOverviewSteps} />
-          <p className="mt-12 text-center text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Amplicon sequencing (16S) targets one gene and is cheaper. Shotgun
-            metagenomics sequences everything — answering who is present, which
-            genes exist, and what metabolic functions the community can perform.
-            This curriculum follows the production workflow on study{" "}
-            <code className="text-cyan-300 text-sm">{keyInsights.studyId}</code>{" "}
-            with healthy sample {keyInsights.healthyRun} and disease sample{" "}
+          <p className="mt-12 text-center text-foreground/90 max-w-3xl mx-auto leading-relaxed">
+            Amplicon sequencing targets a single marker gene and answers who is
+            present. Shotgun sequencing captures everything, so it also answers
+            which genes are carried and what the community could metabolise.
+            The worked example throughout this site is study{" "}
+            <code className="text-brand-strong text-sm">{keyInsights.studyId}</code>
+            , comparing run {keyInsights.healthyRun} against{" "}
             {keyInsights.diseaseRun}.
           </p>
 
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto">
             {keyInsights.stats.map((stat) => (
-              <div
+              <figure
                 key={stat.label}
-                className="glass rounded-xl p-4 text-center border border-white/10"
+                className="glass rounded-xl p-5 border border-border flex flex-col"
               >
-                <p className="text-2xl font-bold text-gradient-cyan mb-1">{stat.value}</p>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">{stat.label}</p>
-              </div>
+                <p className="text-2xl font-bold text-gradient-cyan mb-1">
+                  {stat.value}
+                </p>
+                <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-3">
+                  {stat.label}
+                </p>
+                <figcaption className="text-xs text-muted-foreground leading-relaxed mt-auto pt-3 border-t border-border">
+                  {stat.reading}
+                </figcaption>
+              </figure>
             ))}
           </div>
         </div>
@@ -94,14 +97,14 @@ export default function HomePage() {
       <PipelineRoadmap />
 
       <section
-        className="py-20 sm:py-28 bg-black/30"
+        className="py-20 sm:py-28 bg-wash-mint"
         aria-labelledby="requirements-heading"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             id="requirements-heading"
-            title="System Requirements"
-            subtitle="Account for databases: MetaPhlAn CHOCOPhlAn (~33 GB) and HUMAnN ChocoPhlAn + UniRef50."
+            title="What the hardware has to support"
+            subtitle="Databases dominate the storage budget: CHOCOPhlAn is ~33 GB before HUMAnN's ChocoPhlAn and UniRef50 are added."
           />
           <SystemRequirements tiers={systemRequirements} />
         </div>
@@ -111,15 +114,11 @@ export default function HomePage() {
         className="py-20 sm:py-28 relative"
         aria-labelledby="workflow-heading"
       >
-        <div
-          className="absolute inset-0 bg-glow-coral opacity-25 pointer-events-none"
-          aria-hidden="true"
-        />
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
           <SectionHeader
             id="workflow-heading"
-            title="Production Pipeline"
-            subtitle="Full workflow from ENA download through host removal and profiling — click each step for Linux commands and output filenames."
+            title="The pipeline, step by step"
+            subtitle="ENA retrieval through host depletion and profiling. Each step opens with its rationale, exact commands, parameter justifications, quality gates, and known biases."
           />
           <div className="mb-8 max-w-4xl mx-auto">
             <CodeBlock code={pipelineSummary} />
@@ -129,14 +128,14 @@ export default function HomePage() {
       </section>
 
       <section
-        className="py-20 sm:py-28 bg-black/30"
+        className="py-20 sm:py-28 bg-surface"
         aria-labelledby="paths-heading"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             id="paths-heading"
-            title="Learning Paths"
-            subtitle="From ENA downloads and directory setup through GRCh38 host removal to MetaPhlAn and HUMAnN."
+            title="Where to start"
+            subtitle="Three entry points, depending on whether the unfamiliar part is the shell, the QC, or the profiling."
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {learningPaths.map((path, index) => (
@@ -153,8 +152,8 @@ export default function HomePage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             id="tools-heading"
-            title="Pipeline Tools"
-            subtitle="FastQC, fastp, Bowtie2/GRCh38, MultiQC, MetaPhlAn 4, and HUMAnN 3 — with real commands from the metapipeline."
+            title="Tools, with their trade-offs"
+            subtitle="Each page carries pinned versions, parameter rationale, known biases, primary citations, and the alternatives worth considering instead."
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {tools.map((tool, index) => (

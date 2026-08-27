@@ -87,13 +87,13 @@ export default async function LearnArticlePage({ params }: LearnArticlePageProps
           </article>
 
           <nav
-            className="mt-16 flex flex-col sm:flex-row gap-4 justify-between border-t border-white/10 pt-8"
+            className="mt-16 flex flex-col sm:flex-row gap-4 justify-between border-t border-border pt-8"
             aria-label="Article navigation"
           >
             {prevSection ? (
               <Link
                 href={`/learn/${prevSection.slug}`}
-                className="glass rounded-xl p-4 border border-white/[0.08] hover:border-primary/30 transition-colors flex-1"
+                className="glass rounded-xl p-4 border border-border hover:border-brand/50 transition-colors flex-1"
               >
                 <span className="text-xs text-muted-foreground uppercase tracking-wider">
                   Previous
@@ -108,7 +108,7 @@ export default async function LearnArticlePage({ params }: LearnArticlePageProps
             {nextSection ? (
               <Link
                 href={`/learn/${nextSection.slug}`}
-                className="glass rounded-xl p-4 border border-white/[0.08] hover:border-primary/30 transition-colors flex-1 text-right"
+                className="glass rounded-xl p-4 border border-border hover:border-brand/50 transition-colors flex-1 text-right"
               >
                 <span className="text-xs text-muted-foreground uppercase tracking-wider">
                   Next

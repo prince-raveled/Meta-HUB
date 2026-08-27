@@ -8,7 +8,7 @@ export default function NotFound() {
         <p className="text-muted-foreground mb-8">Page not found</p>
         <Link
           href="/"
-          className="text-primary hover:text-cyan-300 transition-colors"
+          className="text-primary hover:text-brand-strong transition-colors"
         >
           Return home
         </Link>

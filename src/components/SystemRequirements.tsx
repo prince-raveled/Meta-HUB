@@ -1,28 +1,28 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Cpu, MemoryStick, HardDrive } from "lucide-react";
 import type { SystemRequirementTier } from "@/types";
+import { useRevealRef } from "@/components/Reveal";
 import { cn } from "@/lib/utils";
 
 const accentStyles = {
   coral: {
     border: "border-primary/25",
-    glow: "hover:shadow-primary/15",
+    glow: "",
     icon: "text-primary",
     badge: "bg-primary/15 text-primary border-primary/25",
   },
   amber: {
-    border: "border-accent/25",
-    glow: "hover:shadow-accent/15",
-    icon: "text-accent",
-    badge: "bg-accent/15 text-accent border-accent/25",
+    border: "border-border-strong",
+    glow: "",
+    icon: "text-ink-700",
+    badge: "bg-wash-sky text-ink-700 border-border-strong",
   },
   rose: {
-    border: "border-rose-glow/25",
-    glow: "hover:shadow-rose-glow/15",
-    icon: "text-rose-glow",
-    badge: "bg-rose-glow/15 text-rose-glow border-rose-glow/25",
+    border: "border-border-strong",
+    glow: "",
+    icon: "text-ink-700",
+    badge: "bg-wash-mint text-ink-700 border-border-strong",
   },
 };
 
@@ -31,19 +31,17 @@ interface SystemRequirementsProps {
 }
 
 export function SystemRequirements({ tiers }: SystemRequirementsProps) {
+  const ref = useRevealRef<HTMLDivElement>();
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div ref={ref} className="reveal grid grid-cols-1 md:grid-cols-3 gap-6">
       {tiers.map((tier, index) => {
         const styles = accentStyles[tier.accent];
         return (
-          <motion.div
+          <div
             key={tier.id}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
+            style={{ "--i": index } as React.CSSProperties}
             className={cn(
-              "glass rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] shadow-lg",
+              "reveal-item glass rounded-2xl p-6 transition-colors duration-200 shadow-card",
               styles.border,
               styles.glow
             )}
@@ -70,7 +68,7 @@ export function SystemRequirements({ tiers }: SystemRequirementsProps) {
                 <span className="text-foreground">{tier.storage}</span>
               </li>
             </ul>
-          </motion.div>
+          </div>
         );
       })}
     </div>

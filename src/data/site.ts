@@ -45,6 +45,22 @@ export const pipelineOrder = [
   },
 ];
 
+/**
+ * Phase labels arrive as "Optional — Genome Reconstruction". Splitting the
+ * qualifier out lets every heading sit at the same weight, with "optional"
+ * demoted to a marginal note instead of shouting inside the title.
+ *
+ * Lives here rather than in a component so server-rendered pages can call it:
+ * a function exported from a "use client" module cannot be invoked on the
+ * server, only rendered as a component.
+ */
+export function splitPhaseLabel(label: string) {
+  const match = label.match(/^Optional\s*[—–-]\s*(.+)$/i);
+  return match
+    ? { name: match[1], optional: true }
+    : { name: label, optional: false };
+}
+
 export const sequencingComparison = [
   {
     aspect: "Target",

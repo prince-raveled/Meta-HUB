@@ -1,67 +1,53 @@
-"use client";
-
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { showcaseImages } from "@/data/site";
 
+/**
+ * Was a WebGL sphere of images that spun on drag. It read as a graphics demo
+ * rather than a reference site, so this is now a plain figure grid.
+ * `InfiniteMenu.tsx` is still in the repo if that treatment is ever wanted back.
+ */
 export function VisualShowcase() {
   return (
     <section
-      className="py-20 sm:py-28 relative overflow-hidden"
+      className="py-20 sm:py-28 border-y border-border"
       aria-labelledby="showcase-heading"
     >
-      <div
-        className="absolute inset-0 bg-glow-purple opacity-20 pointer-events-none"
-        aria-hidden="true"
-      />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="text-center mb-14 max-w-3xl mx-auto">
-          <p className="text-xs uppercase tracking-[0.2em] text-cyan-400/80 mb-3 font-medium">
-            Scientific Visualization
-          </p>
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl mb-12">
           <h2
             id="showcase-heading"
-            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4"
+            className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] text-foreground mb-4"
           >
-            Explore the <span className="text-gradient-cyan">Microscopic World</span>
+            What the reads came from
           </h2>
-          <p className="text-lg text-muted-foreground">
-            High-fidelity 3D renders of gut microbiomes, microbial networks, and
-            intestinal landscapes — the biological context behind every pipeline step.
+          <p className="text-lg text-muted-foreground leading-relaxed">
+            Every FASTQ in this pipeline started as a community of organisms in
+            a host. These are artistic renderings, not micrographs — a reminder
+            of the system the numbers describe.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {showcaseImages.map((image, index) => (
-            <motion.article
-              key={image.src}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="group relative"
-            >
-              <div className="glass rounded-2xl overflow-hidden border border-white/10 hover:border-cyan-400/30 transition-all duration-500 hover:shadow-2xl hover:shadow-cyan-500/10">
-                <div className="relative aspect-[3/4] sm:aspect-[4/5] overflow-hidden">
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6">
-                    <h3 className="text-lg font-semibold text-foreground mb-1">
-                      {image.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {image.caption}
-                    </p>
-                  </div>
-                </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {showcaseImages.map((img) => (
+            <figure key={img.src}>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface">
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  className="object-cover duotone"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                />
               </div>
-            </motion.article>
+              <figcaption className="mt-3">
+                <p className="text-sm font-medium text-foreground">
+                  {img.title}
+                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed mt-0.5">
+                  {img.caption}
+                </p>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </div>

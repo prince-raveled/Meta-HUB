@@ -1,160 +1,230 @@
 @tailwind base;
-
 @tailwind components;
-
 @tailwind utilities;
 
-
-
 @layer base {
-
   :root {
-
-    --background: #040810;
-
-    --foreground: #f0f4f8;
-
-    --card: rgba(12, 18, 32, 0.75);
-
-    --card-foreground: #f0f4f8;
-
-    --primary: #22d3ee;
-
-    --primary-foreground: #040810;
-
-    --secondary: #a855f7;
-
-    --secondary-foreground: #f0f4f8;
-
-    --accent: #14b8a6;
-
-    --accent-foreground: #040810;
-
-    --muted: #0f172a;
-
-    --muted-foreground: #94a3b8;
-
-    --border: rgba(34, 211, 238, 0.12);
-
-    --ring: #22d3ee;
-
-    --radius: 0.75rem;
-
+    --background: #f5f2e9;
+    --foreground: #16150f;
+    --surface: #fbf9f3;
+    --border: #e0dacb;
+    --muted-foreground: #5a554a;
+    --radius: 2px;
   }
-
-
 
   * {
-
     @apply border-border;
-
   }
-
-
 
   html {
-
     scroll-behavior: smooth;
-
+    -webkit-text-size-adjust: 100%;
   }
-
-
 
   body {
-
     @apply bg-background text-foreground antialiased;
-
-    background-color: #040810;
-
-    background-image:
-
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(34, 211, 238, 0.08), transparent),
-
-      radial-gradient(ellipse 60% 40% at 100% 50%, rgba(168, 85, 247, 0.06), transparent);
-
+    position: relative;
   }
 
+  /*
+   * Film grain. An SVG turbulence tile, fixed over the whole viewport at low
+   * opacity — the single most effective vintage cue, and it costs one element
+   * with no image request. `pointer-events: none` keeps it inert.
+   */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.32;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
 
+  @media (prefers-reduced-motion: reduce) {
+    body::after {
+      opacity: 0.2;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    letter-spacing: -0.01em;
+  }
+
+  /* Deep-linked targets must clear the fixed header. */
+  :target {
+    scroll-margin-top: 6rem;
+  }
 
   ::selection {
-
-    @apply bg-primary/30 text-foreground;
-
+    background-color: #16150f;
+    color: #f5f2e9;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
-
-
 
 @layer utilities {
-
+  /*
+   * `.glass` is retained as the shared card class so call sites did not all
+   * need editing. It is a plain printed panel now — no blur, no translucency.
+   */
   .glass {
-
-    @apply bg-card/70 backdrop-blur-xl border border-white/[0.08];
-
+    @apply bg-surface border border-border;
   }
-
-
 
   .glass-hover {
-
-    @apply transition-all duration-300 hover:bg-white/[0.04] hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5;
-
+    @apply transition-colors duration-200 hover:border-ink-300;
   }
 
-
-
-  .text-gradient {
-
-    @apply bg-gradient-to-r from-cyan-300 via-teal-300 to-purple-400 bg-clip-text text-transparent;
-
+  .surface-muted {
+    @apply bg-surface border border-border;
   }
 
-
-
-  .text-gradient-warm {
-
-    @apply bg-gradient-to-r from-cyan-200 via-teal-300 to-fuchsia-400 bg-clip-text text-transparent;
-
-  }
-
-
-
+  /* Was a gradient. Gradient headline text is a strong "generated" tell. */
+  .text-gradient,
+  .text-gradient-warm,
   .text-gradient-cyan {
-
-    @apply bg-gradient-to-r from-cyan-300 to-teal-400 bg-clip-text text-transparent;
-
+    @apply text-ink-900;
   }
 
-
-
-  .glow-coral {
-
-    box-shadow: 0 0 40px rgba(232, 93, 76, 0.18), 0 0 80px rgba(196, 92, 62, 0.08);
-
+  /* Title-card treatment: wide-tracked small caps, like an intertitle. */
+  .title-card {
+    @apply font-display uppercase tracking-title;
   }
 
-
-
-  .glow-amber {
-
-    box-shadow: 0 0 40px rgba(212, 165, 116, 0.15), 0 0 60px rgba(139, 46, 34, 0.1);
-
+  .band-rule {
+    @apply bg-band-rule;
   }
 
-
-
-  .grid-pattern {
-
-    background-image:
-
-      linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
-
-      linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
-
-    background-size: 48px 48px;
-
+  /* Photography is duotoned so nothing on the page carries hue. */
+  .duotone {
+    filter: grayscale(1) contrast(1.08) brightness(1.02) sepia(0.18);
   }
 
+  /*
+   * Scroll reveal. See components/Reveal.tsx.
+   *
+   * `.reveal-armed` is added by JS at observe time, never rendered by the
+   * server, so nothing is ever hidden unless the observer is live. If the
+   * bundle fails or JS is off, every element simply renders visible.
+   */
+  .reveal-armed {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
+  }
+
+  .reveal-armed.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /*
+   * Staggered children. One observer watches the container; each child offsets
+   * itself by its own `--i`, because a `.map()` cannot call a hook per item.
+   */
+  .reveal-armed .reveal-item {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--i, 0) * var(--item-stagger, 60ms));
+  }
+
+  .reveal-armed.is-visible .reveal-item {
+    opacity: 1;
+    transform: none;
+  }
+
+  /*
+   * Code lines cascade like a projector frame filling. `--line-stagger` shrinks
+   * as a block grows, so a 40-line script never takes longer than a 6-line one.
+   */
+  .reveal-armed .reveal-line {
+    opacity: 0;
+    transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--i, 0) * var(--line-stagger, 20ms) + 140ms);
+  }
+
+  .reveal-armed.is-visible .reveal-line {
+    opacity: 1;
+  }
+
+  /*
+   * Above-the-fold intro. A CSS animation rather than an observer: it needs no
+   * JS at all, and `both` fill-mode leaves it at the visible end state, so a
+   * missing stylesheet is the only way it can fail.
+   */
+  @keyframes intro-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .intro-item {
+    animation: intro-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-armed,
+    .reveal-armed .reveal-item,
+    .reveal-armed .reveal-line {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .intro-item {
+      animation: none;
+    }
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(90, 85, 74, 0.35) transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgba(90, 85, 74, 0.3);
+    border-radius: 2px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(90, 85, 74, 0.5);
+  }
 }
-

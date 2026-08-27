@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight, Wrench } from "lucide-react";
 import type { Tool } from "@/types";
+import { useRevealRef, REVEAL_STAGGER } from "@/components/Reveal";
 import { cn } from "@/lib/utils";
 
 const categoryColors = {
-  qc: "text-primary bg-primary/10 border-primary/20",
-  profiling: "text-accent bg-accent/10 border-accent/20",
-  reporting: "text-[#e8a87c] bg-[#e8a87c]/10 border-[#e8a87c]/20",
-  "host-removal": "text-rose-glow bg-rose-glow/10 border-rose-glow/20",
+  qc: "text-primary bg-primary/10 border-border-strong",
+  profiling: "text-ink-700 bg-wash-sky border-border-strong",
+  reporting: "text-ink-700 bg-paper-200 border-border-strong",
+  "host-removal": "text-ink-700 bg-wash-mint border-border-strong",
 };
 
 interface ToolCardProps {
@@ -19,16 +19,15 @@ interface ToolCardProps {
 }
 
 export function ToolCard({ tool, index = 0 }: ToolCardProps) {
+  const ref = useRevealRef<HTMLElement>();
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
-      className="group glass rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] hover:border-primary/30 border border-white/10 shadow-lg hover:shadow-primary/10"
+    <article
+      ref={ref}
+      style={{ "--d": `${index * REVEAL_STAGGER}ms` } as React.CSSProperties}
+      className="reveal group glass rounded-2xl p-6 transition-colors duration-200 hover:border-brand/50 border border-border shadow-card"
     >
       <div className="flex items-start justify-between mb-4">
-        <div className="p-2 rounded-lg bg-white/5 border border-white/10 group-hover:border-primary/30 transition-colors">
+        <div className="p-2 rounded-lg bg-surface border border-border group-hover:border-brand/50 transition-colors">
           <Wrench className="w-5 h-5 text-primary" />
         </div>
         <span
@@ -48,11 +47,11 @@ export function ToolCard({ tool, index = 0 }: ToolCardProps) {
       </p>
       <Link
         href={`/tools/${tool.id}`}
-        className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-cyan-300 transition-colors group/link"
+        className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-brand-strong transition-colors group/link"
       >
         Learn More
         <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />
       </Link>
-    </motion.article>
+    </article>
   );
 }

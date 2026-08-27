@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
 import {
   Terminal,
   FileOutput,
@@ -9,11 +9,47 @@ import {
   Lightbulb,
   Server,
   Layers,
+  Target,
+  CheckCircle2,
+  CircleAlert,
+  Clock,
+  Sliders,
 } from "lucide-react";
 import type { WorkflowStep } from "@/types";
 import { CodeBlockList } from "@/components/CodeBlock";
 import { FileTree } from "@/components/FileTree";
+import { ParameterTable } from "@/components/ParameterTable";
+import { CitationList } from "@/components/Citation";
 import { cn } from "@/lib/utils";
+
+function StepSection({
+  icon,
+  label,
+  accent,
+  children,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  accent: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="mb-6">
+      <div className="flex items-center gap-2 mb-3">
+        {icon}
+        <span
+          className={cn(
+            "text-xs font-semibold uppercase tracking-wider",
+            accent
+          )}
+        >
+          {label}
+        </span>
+      </div>
+      {children}
+    </section>
+  );
+}
 
 interface WorkflowExplorerProps {
   steps: WorkflowStep[];
@@ -22,6 +58,25 @@ interface WorkflowExplorerProps {
 
 export function WorkflowExplorer({ steps, variant = "compact" }: WorkflowExplorerProps) {
   const [activeStep, setActiveStep] = useState<string | null>(steps[0]?.id ?? null);
+
+  // Deep links: /workflow#host-removal opens that step directly, so a specific
+  // stage can be cited or shared. Read on mount and follow later hash changes.
+  useEffect(() => {
+    const syncFromHash = () => {
+      const id = window.location.hash.slice(1);
+      if (id && steps.some((s) => s.id === id)) setActiveStep(id);
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [steps]);
+
+  const selectStep = useCallback((id: string) => {
+    setActiveStep(id);
+    // replaceState keeps the back button meaning "previous page", not
+    // "previous pipeline step".
+    window.history.replaceState(null, "", `#${id}`);
+  }, []);
 
   const active = steps.find((s) => s.id === activeStep);
 
@@ -33,14 +88,14 @@ export function WorkflowExplorer({ steps, variant = "compact" }: WorkflowExplore
             <div key={step.id} className="flex flex-col">
               <motion.button
                 type="button"
-                onClick={() => setActiveStep(step.id)}
+                onClick={() => selectStep(step.id)}
                 className={cn(
-                  "w-full glass rounded-xl px-4 py-3 text-left transition-all duration-300",
-                  "hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10",
+                  "w-full glass rounded-xl px-4 py-3 text-left transition-colors duration-200",
+                  "hover:border-brand/50",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   activeStep === step.id
-                    ? "border-primary/40 shadow-lg shadow-primary/15 bg-primary/10"
-                    : "border-white/[0.08]"
+                    ? "border-brand/50 bg-primary/10"
+                    : "border-border"
                 )}
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
@@ -70,31 +125,40 @@ export function WorkflowExplorer({ steps, variant = "compact" }: WorkflowExplore
       </div>
 
       <div className="flex-1 min-h-[400px]">
-        <AnimatePresence mode="wait">
+        {/* No exit animation: `mode="wait"` inserted a 250 ms blank gap on every
+            step change, and wedged entirely if the tab was hidden mid-exit
+            (requestAnimationFrame is paused there, so exit never completes).
+            Reference content should switch immediately. */}
+        <div>
           {active ? (
             <motion.div
               key={active.id}
               id={`step-detail-${active.id}`}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25 }}
-              className="glass rounded-2xl p-6 sm:p-8 border border-primary/20 shadow-xl shadow-black/30"
+              transition={{ duration: 0.18 }}
+              className="glass rounded-2xl p-6 sm:p-8 border border-border-strong"
             >
               <div className="flex flex-wrap items-center gap-2 mb-4">
                 <span className="px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-primary/15 text-primary border border-primary/25">
                   {active.stage}
                 </span>
                 {active.environment && (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-medium bg-accent/10 text-accent border border-accent/20">
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-medium bg-wash-sky text-ink-700 border border-border-strong">
                     <Server className="w-3 h-3" />
                     {active.environment}
                   </span>
                 )}
                 {active.tool && (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-medium bg-white/5 text-muted-foreground border border-white/10">
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-medium bg-surface text-muted-foreground border border-border">
                     <Layers className="w-3 h-3" />
                     {active.tool}
+                  </span>
+                )}
+                {active.runtime && (
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-medium bg-surface text-muted-foreground border border-border">
+                    <Clock className="w-3 h-3" />
+                    {active.runtime}
                   </span>
                 )}
               </div>
@@ -102,40 +166,62 @@ export function WorkflowExplorer({ steps, variant = "compact" }: WorkflowExplore
               <h3 className="text-2xl sm:text-3xl font-bold text-gradient mb-3">
                 {active.name}
               </h3>
-              <p className="text-muted-foreground mb-6 leading-relaxed">{active.description}</p>
+              <p className="text-foreground/90 mb-6 leading-relaxed">
+                {active.description}
+              </p>
 
-              {active.inputFiles && active.inputFiles.length > 0 && (
-                <section className="mb-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <FileInput className="w-4 h-4 text-accent" />
-                    <span className="text-xs font-semibold text-accent uppercase tracking-wider">
-                      Input files
+              {active.rationale && (
+                <section className="mb-6 rounded-xl border-l-2 border-ink-300 bg-ink-600/[0.05] p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Target className="w-4 h-4 text-brand-strong" />
+                    <span className="text-xs font-semibold text-brand-strong uppercase tracking-wider">
+                      Why this step exists
                     </span>
                   </div>
+                  <p className="text-sm text-foreground/90 leading-relaxed">
+                    {active.rationale}
+                  </p>
+                </section>
+              )}
+
+              {active.inputFiles && active.inputFiles.length > 0 && (
+                <StepSection
+                  icon={<FileInput className="w-4 h-4 text-ink-700" />}
+                  label="Input files"
+                  accent="text-ink-700"
+                >
                   <ul className="space-y-1.5">
                     {active.inputFiles.map((f) => (
                       <li
                         key={f}
-                        className="text-sm font-mono text-[#c9b8a8] flex items-center gap-2"
+                        className="text-sm font-mono text-muted-foreground flex items-center gap-2"
                       >
-                        <span className="w-1 h-1 rounded-full bg-accent shrink-0" />
+                        <span className="w-1 h-1 rounded-full bg-ink-600 shrink-0" />
                         {f}
                       </li>
                     ))}
                   </ul>
-                </section>
+                </StepSection>
               )}
 
               {active.commands && active.commands.length > 0 && (
-                <section className="mb-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Terminal className="w-4 h-4 text-primary" />
-                    <span className="text-xs font-semibold text-primary uppercase tracking-wider">
-                      Commands
-                    </span>
-                  </div>
+                <StepSection
+                  icon={<Terminal className="w-4 h-4 text-primary" />}
+                  label="Commands"
+                  accent="text-primary"
+                >
                   <CodeBlockList commands={active.commands} />
-                </section>
+                </StepSection>
+              )}
+
+              {active.parameters && active.parameters.length > 0 && (
+                <StepSection
+                  icon={<Sliders className="w-4 h-4 text-ink-600" />}
+                  label="Parameters"
+                  accent="text-ink-700"
+                >
+                  <ParameterTable parameters={active.parameters} />
+                </StepSection>
               )}
 
               {active.fileTree && active.fileTree.length > 0 && (
@@ -145,44 +231,92 @@ export function WorkflowExplorer({ steps, variant = "compact" }: WorkflowExplore
               )}
 
               {active.outputs && active.outputs.length > 0 && (
-                <section className="mb-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <FileOutput className="w-4 h-4 text-[#e8a87c]" />
-                    <span className="text-xs font-semibold text-[#e8a87c] uppercase tracking-wider">
-                      Output files
-                    </span>
-                  </div>
+                <StepSection
+                  icon={<FileOutput className="w-4 h-4 text-ink-600" />}
+                  label="Output files"
+                  accent="text-ink-700"
+                >
                   <ul className="space-y-1.5">
                     {active.outputs.map((output) => (
                       <li
                         key={output}
                         className="text-sm font-mono text-muted-foreground flex items-start gap-2"
                       >
-                        <span className="w-1 h-1 rounded-full bg-[#e8a87c] mt-2 shrink-0" />
+                        <span className="w-1 h-1 rounded-full bg-ink-600 mt-2 shrink-0" />
                         {output}
+                      </li>
+                    ))}
+                  </ul>
+                </StepSection>
+              )}
+
+              {active.interpretOutput && (
+                <section className="mb-6 rounded-xl border border-border-strong bg-wash-sky p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Lightbulb className="w-4 h-4 text-ink-700" />
+                    <span className="text-xs font-semibold text-ink-700 uppercase tracking-wider">
+                      How to interpret
+                    </span>
+                  </div>
+                  <p className="text-sm text-foreground/90 leading-relaxed">
+                    {active.interpretOutput}
+                  </p>
+                </section>
+              )}
+
+              {active.checkpoints && active.checkpoints.length > 0 && (
+                <section className="mb-6 rounded-xl border border-border-strong bg-ink-600/[0.04] p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <CheckCircle2 className="w-4 h-4 text-ink-600" />
+                    <span className="text-xs font-semibold text-ink-700 uppercase tracking-wider">
+                      Before moving on
+                    </span>
+                  </div>
+                  <ul className="space-y-2">
+                    {active.checkpoints.map((check) => (
+                      <li
+                        key={check}
+                        className="text-sm text-foreground/90 leading-relaxed flex items-start gap-2.5"
+                      >
+                        <span
+                          className="mt-[7px] w-1.5 h-1.5 rounded-full bg-ink-400 shrink-0"
+                          aria-hidden="true"
+                        />
+                        {check}
                       </li>
                     ))}
                   </ul>
                 </section>
               )}
 
-              {active.interpretOutput && (
-                <section className="mb-6 rounded-xl border border-accent/20 bg-accent/5 p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Lightbulb className="w-4 h-4 text-accent" />
-                    <span className="text-xs font-semibold text-accent uppercase tracking-wider">
-                      How to interpret
+              {active.caveats && active.caveats.length > 0 && (
+                <section className="mb-6 rounded-xl border border-ink-300 bg-paper-200 p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <CircleAlert className="w-4 h-4 text-ink-600" />
+                    <span className="text-xs font-semibold text-ink-700 uppercase tracking-wider">
+                      Caveats &amp; known biases
                     </span>
                   </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {active.interpretOutput}
-                  </p>
+                  <ul className="space-y-2.5">
+                    {active.caveats.map((caveat) => (
+                      <li
+                        key={caveat}
+                        className="text-sm text-foreground/90 leading-relaxed flex items-start gap-2.5"
+                      >
+                        <span
+                          className="mt-[7px] w-1.5 h-1.5 rounded-full bg-ink-400 shrink-0"
+                          aria-hidden="true"
+                        />
+                        {caveat}
+                      </li>
+                    ))}
+                  </ul>
                 </section>
               )}
 
               {active.notes && active.notes.length > 0 && (
-                <section>
-                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">
+                <section className="mb-6">
+                  <span className="text-xs font-semibold text-subtle uppercase tracking-wider mb-2 block">
                     Notes
                   </span>
                   <ul className="space-y-2">
@@ -198,20 +332,30 @@ export function WorkflowExplorer({ steps, variant = "compact" }: WorkflowExplore
                   </ul>
                 </section>
               )}
+
+              {active.citations && active.citations.length > 0 && (
+                <section className="pt-4 border-t border-border">
+                  <span className="text-xs font-semibold text-subtle uppercase tracking-wider mb-2.5 block">
+                    References
+                  </span>
+                  <CitationList ids={active.citations} />
+                </section>
+              )}
             </motion.div>
           ) : (
             <motion.div
               key="placeholder"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="glass rounded-2xl p-8 border border-white/[0.08] flex items-center justify-center min-h-[400px]"
+              className="glass rounded-2xl p-8 border border-border flex items-center justify-center min-h-[400px]"
             >
               <p className="text-muted-foreground text-center">
-                Select a pipeline step to view commands, file names, and interpretation
+                Select a pipeline step to view its rationale, commands,
+                parameters, quality gates, and known biases.
               </p>
             </motion.div>
           )}
-        </AnimatePresence>
+        </div>
       </div>
     </div>
   );
