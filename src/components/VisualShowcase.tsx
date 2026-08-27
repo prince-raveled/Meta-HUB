@@ -30,13 +30,25 @@ export function VisualShowcase() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {showcaseImages.map((img) => (
             <figure key={img.src}>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface">
+              {/*
+               * Aspect matches the sources (roughly 550x880 portrait). The
+               * previous 4/3 landscape box cropped away most of each frame
+               * through object-cover, which is why they read as abstract line
+               * work rather than the subject.
+               *
+               * The paper background is load-bearing, not decoration: it gives
+               * the box a finished appearance while the image streams in, so a
+               * slow or failed request degrades to a blank plate instead of a
+               * broken-image glyph.
+               */}
+              <div className="relative aspect-[5/6] overflow-hidden rounded-xl border border-border bg-paper-200">
                 <Image
                   src={img.src}
                   alt={img.alt}
                   fill
+                  quality={80}
                   className="object-cover duotone"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
                 />
               </div>
               <figcaption className="mt-3">
