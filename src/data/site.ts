@@ -1,3 +1,14 @@
+/**
+ * Absolute origin for metadata, sitemap and robots. NEXT_PUBLIC_SITE_URL wins
+ * (set it if a custom domain is added); otherwise Vercel's production domain,
+ * then the known deployment.
+ */
+export const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://meta-hub-liard.vercel.app");
+
 export const siteConfig = {
   name: "MetaLearn",
   tagline: "Shotgun Metagenomics Education",

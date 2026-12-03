@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
@@ -9,33 +10,51 @@ import { BacilliMark } from "@/components/BacilliMark";
 import { navLinks } from "@/data/content";
 import { cn } from "@/lib/utils";
 
+/** A section stays highlighted on its detail pages, e.g. /tools/fastp → Tools. */
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function Navbar() {
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Close the drawer on any navigation, including browser back/forward.
   useEffect(() => {
-    if (isMobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    setIsMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
   }, [isMobileOpen]);
+
+  // Solid header whenever there is content behind it — including when the
+  // drawer is open at the top of the page, where it used to stay transparent.
+  const solid = isScrolled || isMobileOpen;
 
   return (
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-colors duration-200",
-        isScrolled
-          ? "bg-paper-100/92 backdrop-blur-md border-b border-border"
+        solid
+          ? "bg-paper-100/95 backdrop-blur-md border-b border-border"
           : "bg-transparent border-b border-transparent"
       )}
     >
@@ -56,15 +75,24 @@ export function Navbar() {
           </Link>
 
           <div className="hidden lg:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-surface"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const active = isActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "px-3 py-2 text-sm transition-colors rounded-md",
+                    active
+                      ? "text-foreground font-medium bg-surface"
+                      : "text-muted-foreground hover:text-foreground hover:bg-surface"
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
 
           <div className="hidden lg:block">
@@ -76,8 +104,9 @@ export function Navbar() {
           <button
             type="button"
             className="lg:hidden p-2 rounded-lg text-foreground hover:bg-surface-strong transition-colors"
-            onClick={() => setIsMobileOpen(!isMobileOpen)}
+            onClick={() => setIsMobileOpen((open) => !open)}
             aria-expanded={isMobileOpen}
+            aria-controls="mobile-nav"
             aria-label={isMobileOpen ? "Close menu" : "Open menu"}
           >
             {isMobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -88,25 +117,35 @@ export function Navbar() {
       <AnimatePresence>
         {isMobileOpen && (
           <motion.div
+            id="mobile-nav"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden border-t border-border bg-paper-100/95 backdrop-blur-xl"
+            className="lg:hidden border-t border-border bg-paper-100/95 backdrop-blur-xl overflow-hidden"
           >
             <div className="container mx-auto px-4 py-4 flex flex-col gap-2">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-surface-strong rounded-lg transition-colors"
-                  onClick={() => setIsMobileOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                const active = isActive(pathname, link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setIsMobileOpen(false)}
+                    className={cn(
+                      "px-4 py-3 rounded-lg transition-colors",
+                      active
+                        ? "text-foreground font-medium bg-surface-strong"
+                        : "text-muted-foreground hover:text-foreground hover:bg-surface-strong"
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
               <Button variant="glow" className="mt-2" asChild>
                 <Link href="/learn" onClick={() => setIsMobileOpen(false)}>
-                  Start Learning
+                  Start learning
                 </Link>
               </Button>
             </div>

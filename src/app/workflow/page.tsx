@@ -63,8 +63,8 @@ export default function WorkflowPage() {
 
         <WorkflowExplorer steps={fullPipelineSteps} variant="full" />
 
-        <div className="max-w-4xl mx-auto mt-16 grid gap-6 md:grid-cols-2">
-          <div className="glass rounded-2xl p-6 border border-border">
+        <div className="max-w-4xl mx-auto mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="glass rounded-2xl p-6 border border-border min-w-0">
             <h2 className="text-lg font-semibold text-foreground mb-2">
               One environment per stage
             </h2>
@@ -75,7 +75,7 @@ export default function WorkflowPage() {
             </p>
             <FileTree lines={envSetup} title="Environments" />
           </div>
-          <div className="glass rounded-2xl p-6 border border-border">
+          <div className="glass rounded-2xl p-6 border border-border min-w-0">
             <h2 className="text-lg font-semibold text-foreground mb-3">
               Trimming is not decontamination
             </h2>

@@ -4,7 +4,7 @@ import { showcaseImages } from "@/data/site";
 /**
  * Was a WebGL sphere of images that spun on drag. It read as a graphics demo
  * rather than a reference site, so this is now a plain figure grid.
- * `InfiniteMenu.tsx` is still in the repo if that treatment is ever wanted back.
+ * It is recoverable from git history if that treatment is ever wanted back.
  */
 export function VisualShowcase() {
   return (

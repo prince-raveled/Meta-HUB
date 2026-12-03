@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { siteConfig, siteUrl } from "@/data/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,11 +27,10 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  // Required so Open Graph image paths resolve to absolute URLs. Override via
-  // NEXT_PUBLIC_SITE_URL when deploying to a real domain.
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
+  // Required so Open Graph image paths resolve to absolute URLs. Falling back
+  // to localhost shipped `og:image=http://localhost:3000/...` to production,
+  // which broke every link preview.
+  metadataBase: new URL(siteUrl),
   title: {
     default: "MetaLearn — A Reproducible Shotgun Metagenomics Pipeline",
     template: "%s | MetaLearn",
@@ -60,7 +60,10 @@ export const metadata: Metadata = {
     description:
       "Every command, every parameter with its reason, the thresholds that gate each stage, and what the data cannot support.",
     type: "website",
-    images: ["/images/microbiome-hero.png"],
+    siteName: siteConfig.name,
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 
