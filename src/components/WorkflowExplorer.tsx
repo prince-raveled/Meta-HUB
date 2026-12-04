@@ -124,7 +124,9 @@ export function WorkflowExplorer({ steps, variant = "compact" }: WorkflowExplore
         </div>
       </div>
 
-      <div className="flex-1 min-h-[400px]">
+      {/* min-w-0: a flex item won't shrink below its widest child by default,
+          so long command lines pushed this panel ~100px past the viewport. */}
+      <div className="flex-1 min-w-0 min-h-[400px]">
         {/* No exit animation: `mode="wait"` inserted a 250 ms blank gap on every
             step change, and wedged entirely if the tab was hidden mid-exit
             (requestAnimationFrame is paused there, so exit never completes).
