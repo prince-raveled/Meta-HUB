@@ -30,7 +30,7 @@ export function SupportBanner() {
                 </h2>
                 <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">
                   This site documents a shotgun metagenomics learning workflow I follow as a
-                  user — not official tool documentation. For install issues, flags, updates,
+                  user, not official tool documentation. For install issues, flags, updates,
                   or bugs, always check each tool&apos;s official GitHub repository first
                   (e.g. HUMAnN, MultiQC, MetaPhlAn, fastp, FastQC, Bowtie2). If something is
                   still unclear after that, feel free to email me.

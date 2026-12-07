@@ -45,20 +45,20 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "SRR 7+ digits: vol1/fastq/SRR630/006/SRR6303066/",
     ],
     notes: [
-      "Maintain a clean directory structure from day one — messy folders become painful at scale.",
+      "Maintain a clean directory structure from day one. Messy folders become painful at scale.",
       "ENA path rule: SRR6303066 → SRR630/006/SRR6303066/",
       "wget -c continues interrupted downloads; aria2c -x 16 gives ~11 MiB/s parallel downloads.",
       "Healthy: SRR6303066 (~520M + 528M). Disease: SRR6303059 (~28M + 29M per pair).",
     ],
     rationale:
-      "Public archives are the reproducibility substrate of the field: an accession lets anyone recover your exact input. Record the accession, the retrieval date, and the checksum — the archive can be updated, and 'downloaded from ENA' is not a reproducible statement on its own.",
+      "Public archives are the reproducibility substrate of the field: an accession lets anyone recover your exact input. Record the accession, the retrieval date, and the checksum. The archive can be updated, and 'downloaded from ENA' is not a reproducible statement on its own.",
     checkpoints: [
       "Every FASTQ matches the MD5 published in the ENA fastq_md5 field.",
       "Read counts in the run manifest match what the file actually contains.",
       "Both _1 and _2 exist for every run; a missing mate breaks every downstream step.",
     ],
     caveats: [
-      "The two runs in this example differ ~18× in file size (≈520 MB vs ≈28 MB per mate). Depth that unequal is itself a confounder — differences in detected richness between them are expected on technical grounds alone.",
+      "The two runs in this example differ ~18× in file size (≈520 MB vs ≈28 MB per mate). Depth that unequal is itself a confounder: differences in detected richness between them are expected on technical grounds alone.",
       "SRA-submitted metadata is often incomplete or wrong. Verify library layout and instrument against the publication rather than trusting the TSV.",
     ],
     citations: ["quince2017", "shallow"],
@@ -150,7 +150,7 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "Treat a red module as a prompt to investigate, never as grounds to discard a sample.",
     ],
     citations: ["fastqc", "bestpractice"],
-    runtime: "≈2–5 min per paired sample at 4 threads (10 M read pairs).",
+    runtime: "≈2 to 5 min per paired sample at 4 threads (10 M read pairs).",
   },
   {
     id: "fastp",
@@ -222,14 +222,14 @@ export const fullPipelineSteps: WorkflowStep[] = [
     checkpoints: [
       "Read retention above 80% of input pairs (fastp JSON → filtering_result).",
       "Adapter content below 1% in the post-trim FastQC report.",
-      "Both mates retained in equal numbers — unequal counts mean the pairing broke.",
+      "Both mates retained in equal numbers: unequal counts mean the pairing broke.",
     ],
     caveats: [
       "Aggressive quality trimming shortens reads, and shorter reads match fewer marker genes. The effect is not uniform across taxa, so over-trimming biases community composition rather than simply losing data.",
       "Apply identical trimming settings to every sample in a study. Per-sample tuning introduces a technical difference that tracks whatever you tuned against.",
     ],
     citations: ["fastp", "fastp2"],
-    runtime: "≈3–8 min per paired sample at 4 threads.",
+    runtime: "≈3 to 8 min per paired sample at 4 threads.",
   },
   {
     id: "fastqc-trimmed",
@@ -237,7 +237,7 @@ export const fullPipelineSteps: WorkflowStep[] = [
     stage: "Quality Control",
     shortDescription: "Post-trim validation",
     description:
-      "Re-run FastQC on trimmed reads to confirm quality improvement. Compare before/after reports — you should see better per-base quality and reduced adapter signal.",
+      "Re-run FastQC on trimmed reads to confirm quality improvement. Compare before/after reports: you should see better per-base quality and reduced adapter signal.",
     environment: "qc-env",
     tool: "FastQC",
     commands: [
@@ -307,7 +307,7 @@ export const fullPipelineSteps: WorkflowStep[] = [
         flag: "--very-sensitive",
         value: "-D 20 -R 3 -N 0 -L 20 -i S,1,0.50",
         rationale:
-          "A missed host read is costlier than a slow alignment — it survives into profiling and may be assigned to a microbial clade.",
+          "A missed host read is costlier than a slow alignment: it survives into profiling and may be assigned to a microbial clade.",
         sensitive: true,
       },
       {
@@ -325,8 +325,8 @@ export const fullPipelineSteps: WorkflowStep[] = [
       },
     ],
     checkpoints: [
-      "Host alignment rate is plausible for the sample type: stool typically under 5%, biopsy and saliva often 50–90%.",
-      "Non-host depth still meets the requirement of your intended analysis: ≥1–2 M reads for species-level MetaPhlAn, ≥5 M for HUMAnN pathways, ≥20 M for assembly.",
+      "Host alignment rate is plausible for the sample type: stool typically under 5%, biopsy and saliva often 50 to 90%.",
+      "Non-host depth still meets the requirement of your intended analysis: ≥1 to 2 M reads for species-level MetaPhlAn, ≥5 M for HUMAnN pathways, ≥20 M for assembly.",
       "The Bowtie2 summary was captured to a log file, not printed to a terminal and lost.",
     ],
     caveats: [
@@ -335,7 +335,7 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "Observed here: 0.08% host in the healthy run against 4.73% in the disease run. Both are normal for stool; the difference is consistent with mucosal shedding and is not a QC failure.",
     ],
     citations: ["bowtie2", "gencode", "hostdepletion"],
-    runtime: "≈20–60 min per sample at 8 threads; index build is a one-off ~1–2 h.",
+    runtime: "≈20 to 60 min per sample at 8 threads; index build is a one-off ~1 to 2 h.",
   },
   {
     id: "fastqc-nohost",
@@ -428,7 +428,7 @@ export const fullPipelineSteps: WorkflowStep[] = [
     interpretOutput:
       "profile.txt contains relative abundances per clade, full taxonomy hierarchy, read counts, and unclassified fraction. Use merged TSV for barplots, heatmaps, PCA, and differential abundance testing.",
     notes: [
-      "Database: mpa_vJan25_CHOCOPhlAnSGB_202503 — download via metaphlan --install.",
+      "Database mpa_vJan25_CHOCOPhlAnSGB_202503, downloaded via metaphlan --install.",
       "CHOCOPhlAn vJan2025 database is ~33 GB; use --offline after install.",
       "MetaPhlAn ignores human reads at marker level; host removal still recommended for HUMAnN.",
     ],
@@ -439,7 +439,7 @@ export const fullPipelineSteps: WorkflowStep[] = [
         flag: "-x",
         value: "mpa_vJan25_CHOCOPhlAnSGB_202503",
         rationale:
-          "Pins the marker database release — the single most important reproducibility parameter here. The same reads against a different release yield different clade names and abundances.",
+          "Pins the marker database release: the single most important reproducibility parameter here. The same reads against a different release yield different clade names and abundances.",
         sensitive: true,
       },
       {
@@ -462,17 +462,17 @@ export const fullPipelineSteps: WorkflowStep[] = [
       },
     ],
     checkpoints: [
-      "Unclassified fraction below roughly 20–30% for human gut samples.",
-      "Detected species count is plausible for the body site — a healthy adult stool sample typically yields 50–200 species.",
+      "Unclassified fraction below roughly 20 to 30% for human gut samples.",
+      "Detected species count is plausible for the body site: a healthy adult stool sample typically yields 50 to 200 species.",
       "The database release string is recorded next to the results.",
     ],
     caveats: [
       "MetaPhlAn estimates relative abundance of cells, not of reads. Its output is not directly comparable to k-mer classifiers such as Kraken2, which report read proportions.",
-      "Taxa absent from CHOCOPhlAn cannot be reported at all — they fall into the unclassified fraction rather than surfacing as novel.",
+      "Taxa absent from CHOCOPhlAn cannot be reported at all: they fall into the unclassified fraction rather than surfacing as novel.",
       "Output is compositional. Do not run t-tests or Pearson correlations on these percentages; see the statistics section on the Methods page.",
     ],
     citations: ["metaphlan4", "cami2", "sun2021bench", "compositional"],
-    runtime: "≈10–40 min per sample at 8 threads, once the database is cached.",
+    runtime: "≈10 to 40 min per sample at 8 threads, once the database is cached.",
   },
   {
     id: "humann",
@@ -497,9 +497,9 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "humann_regroup_table --input healthy_genefamilies_cpm.tsv --groups uniref50_rxn --output healthy_ko.tsv",
     ],
     outputs: [
-      "healthy_nohost_combined_genefamilies.tsv (16.1 MB — UniRef gene families, RPK)",
-      "healthy_nohost_combined_pathabundance.tsv (49.6 KB — pathway abundance)",
-      "healthy_nohost_combined_pathcoverage.tsv (48.6 KB — pathway completeness)",
+      "healthy_nohost_combined_genefamilies.tsv (16.1 MB, UniRef gene families in RPK)",
+      "healthy_nohost_combined_pathabundance.tsv (49.6 KB, pathway abundance)",
+      "healthy_nohost_combined_pathcoverage.tsv (48.6 KB, pathway completeness)",
       "healthy_genefamilies_cpm.tsv (CPM normalized)",
       "healthy_pathabundance_cpm.tsv",
       "healthy_ko.tsv (regrouped reactions)",
@@ -508,7 +508,7 @@ export const fullPipelineSteps: WorkflowStep[] = [
       "genefamilies.tsv: functional profiling, heatmaps, differential analysis. pathabundance.tsv: metabolic pathway quantification. pathcoverage.tsv: pathway completeness. Correlate taxa (MetaPhlAn) with pathways at community level.",
     notes: [
       "ChocoPhlAn = nucleotide DB (Bowtie2); UniRef50 = protein DB (DIAMOND).",
-      "Bypass mode: protein search only — valid when MetaPhlAn run separately.",
+      "Bypass mode: protein search only, valid when MetaPhlAn is run separately.",
       "Functional profiling can take 15+ hours on large samples (DIAMOND ~51% RAM, 296% CPU).",
       "178,924 gene families detected; 53% reads unaligned after translated search.",
       "humann_regroup_table uses uniref50_rxn (not uniref50_ko) for reaction-level summaries.",
@@ -533,7 +533,7 @@ export const fullPipelineSteps: WorkflowStep[] = [
         flag: "--protein-database",
         value: "uniref50 | uniref90",
         rationale:
-          "UniRef90 is the HUMAnN default and resolves function more finely for well-characterised communities such as human gut. UniRef50 clusters harder — more sensitive, coarser annotation.",
+          "UniRef90 is the HUMAnN default and resolves function more finely for well-characterised communities such as human gut. UniRef50 clusters harder: more sensitive, but coarser annotation.",
         sensitive: true,
       },
       {
@@ -544,12 +544,12 @@ export const fullPipelineSteps: WorkflowStep[] = [
     ],
     checkpoints: [
       "Gene family output is non-empty and the count is plausible (order 10^5 for a deep gut sample).",
-      "Unaligned fraction is recorded — if it exceeds ~50%, functional coverage is partial and should be reported as such.",
+      "Unaligned fraction is recorded. If it exceeds ~50%, functional coverage is partial and should be reported as such.",
       "Tables were normalised with humann_renorm_table before any cross-sample comparison.",
     ],
     caveats: [
       "Gene families are reported in RPK, which scales with library size. Comparing raw RPK across samples compares sequencing depth, not biology.",
-      "Pathway abundance is inferred from gene presence against MetaCyc. It describes genomic potential, not expressed or active metabolism — that requires metatranscriptomics.",
+      "Pathway abundance is inferred from gene presence against MetaCyc. It describes genomic potential, not expressed or active metabolism. That requires metatranscriptomics.",
       "In this run 53% of reads were unaligned after translated search. That is common with UniRef50 at moderate depth and means the functional picture is incomplete, not that the run failed.",
       "Concatenating samples before running HUMAnN destroys within-group variance and makes statistical testing impossible. Run per sample and combine with humann_join_tables.",
     ],
@@ -588,7 +588,7 @@ export const fullPipelineSteps: WorkflowStep[] = [
     caveats: [
       "Relative abundances are compositional: they sum to a constant, so one taxon rising forces others to appear to fall. Standard tests on proportions inflate false positives.",
       "With one sample per group there is no within-group variance, so no test is possible. Treat single-sample output as a pipeline check, not a result.",
-      "Relative abundance is not absolute abundance. If total microbial load differs between groups — common with inflammation or antibiotics — proportional shifts can invert the direction of the real change.",
+      "Relative abundance is not absolute abundance. If total microbial load differs between groups (common with inflammation or antibiotics), proportional shifts can invert the direction of the real change.",
     ],
     citations: ["compositional", "nearing2022", "ancombc", "aldex2", "rarefy"],
   },

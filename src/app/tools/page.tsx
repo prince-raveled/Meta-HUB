@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Tools",
   description:
-    "FastQC, fastp, Bowtie2/GRCh38, MultiQC, MetaPhlAn 4, and HUMAnN 3 — installation, parameter rationale, output interpretation, known biases, and alternatives.",
+    "FastQC, fastp, Bowtie2/GRCh38, MultiQC, MetaPhlAn 4, and HUMAnN 3: installation, parameter rationale, output interpretation, known biases, and alternatives.",
 };
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -76,8 +76,8 @@ export default function ToolsPage() {
           </h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
             These pages record how each tool was used here, at the version
-            listed. Flags get deprecated and defaults change between releases —
-            for installation problems and current behaviour, the project&apos;s
+            listed. Flags get deprecated and defaults change between releases.
+            For installation problems and current behaviour, the project&apos;s
             own repository is the source of truth, and every page links to it.
           </p>
         </div>

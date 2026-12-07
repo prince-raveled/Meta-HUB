@@ -69,7 +69,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "MetaLearn" }],
   openGraph: {
-    title: "MetaLearn — A Reproducible Shotgun Metagenomics Pipeline",
+    title: "MetaLearn: A Reproducible Shotgun Metagenomics Pipeline",
     description:
       "Every command, every parameter with its reason, the thresholds that gate each stage, and what the data cannot support.",
     type: "website",

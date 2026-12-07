@@ -7,16 +7,16 @@ import { SectionHeading } from "@/components/SectionHeading";
  * rather than a reference site, so this is now a plain figure grid.
  * It is recoverable from git history if that treatment is ever wanted back.
  */
-export function VisualShowcase({ index }: { index?: string }) {
+export function VisualShowcase({ label }: { label?: string }) {
   return (
     <section
-      className="py-20 sm:py-28 border-y border-border atmo-2"
+      className="py-14 sm:py-20 border-y border-border atmo-2"
       aria-labelledby="showcase-heading"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading id="showcase-heading" index={index} title="What the reads came from">
+        <SectionHeading id="showcase-heading" label={label} title="What the reads came from">
           Every FASTQ in this pipeline started as a community of organisms in
-          a host. These are artistic renderings, not micrographs — a reminder
+          a host. These are artistic renderings, not micrographs: a reminder
           of the system the numbers describe.
         </SectionHeading>
 

@@ -62,7 +62,7 @@ export function ParameterTable({ parameters, caption }: ParameterTableProps) {
                   )}
                 </td>
                 <td data-label="Value" className="p-3 font-mono text-[13px] text-brand-strong">
-                  {param.value ?? "—"}
+                  {param.value ?? "n/a"}
                 </td>
                 <td data-label="Why" className="p-3 text-foreground/90 leading-relaxed">
                   {param.rationale}

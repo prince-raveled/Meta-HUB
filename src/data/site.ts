@@ -35,17 +35,17 @@ export const pipelineOrder = [
     color: "magenta" as const,
   },
   {
-    phase: "Optional — AMR & Virulence",
+    phase: "Optional: AMR & Virulence",
     steps: ["CARD (RGI)", "VFDB (DIAMOND)", "PlasmidFinder"],
     color: "amber" as const,
   },
   {
-    phase: "Optional — Genome Reconstruction",
+    phase: "Optional: Genome Reconstruction",
     steps: ["MEGAHIT", "Bowtie2 + samtools", "CoverM", "MetaBAT2", "CheckM", "CheckM Tree"],
     color: "teal" as const,
   },
   {
-    phase: "Optional — Strain-Level",
+    phase: "Optional: Strain-Level",
     steps: ["inStrain (SNP-aware profiling on MAGs or reference genomes)"],
     color: "purple" as const,
   },
@@ -66,7 +66,7 @@ export const pipelineOrder = [
  * server, only rendered as a component.
  */
 export function splitPhaseLabel(label: string) {
-  const match = label.match(/^Optional\s*[—–-]\s*(.+)$/i);
+  const match = label.match(/^Optional\s*[:—–-]\s*(.+)$/i);
   return match
     ? { name: match[1], optional: true }
     : { name: label, optional: false };
@@ -80,23 +80,23 @@ export const sequencingComparison = [
   },
   {
     aspect: "Cost",
-    amplicon: "Lower — cheaper per sample",
-    shotgun: "Higher — deeper sequencing required",
+    amplicon: "Lower: cheaper per sample",
+    shotgun: "Higher: deeper sequencing required",
   },
   {
     aspect: "Who is there?",
     amplicon: "Yes (genus-level typical)",
-    shotgun: "Yes — species/strains with MetaPhlAn",
+    shotgun: "Yes: species/strains with MetaPhlAn",
   },
   {
     aspect: "Which genes?",
     amplicon: "No",
-    shotgun: "Yes — HUMAnN gene families",
+    shotgun: "Yes: HUMAnN gene families",
   },
   {
     aspect: "What functions?",
     amplicon: "Limited inference",
-    shotgun: "Yes — pathway abundance & coverage",
+    shotgun: "Yes: pathway abundance & coverage",
   },
 ];
 

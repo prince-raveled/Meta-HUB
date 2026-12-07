@@ -132,12 +132,12 @@ export default function MethodsPage() {
 
               <CodeBlock
                 language="bash"
-                caption="The ENA filereport API returns run accessions, library layout, and FTP paths as TSV — the authoritative manifest for a download. Record it alongside your results."
+                caption="The ENA filereport API returns run accessions, library layout, and FTP paths as TSV: the authoritative manifest for a download. Record it alongside your results."
                 code={`# Retrieve the run manifest for the study
 wget "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=${siteConfig.studyExample}&result=read_run&fields=run_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5&format=tsv" \\
   -O ${siteConfig.studyExample}.tsv
 
-# Verify integrity after download — never skip this
+# Verify integrity after download. Never skip this
 md5sum -c checksums.md5`}
               />
 
@@ -246,7 +246,7 @@ md5sum -c checksums.md5`}
             <Section
               id="environments"
               title="Environments"
-              lede="One environment per pipeline stage. Isolation is not fastidiousness — HUMAnN 3.9 and current MetaPhlAn pin incompatible Python versions, so a single shared environment cannot hold both."
+              lede="One environment per pipeline stage. Isolation is not fastidiousness: HUMAnN 3.9 and current MetaPhlAn pin incompatible Python versions, so a single shared environment cannot hold both."
             >
               {environmentFiles.map((env) => (
                 <div key={env.name}>
@@ -292,7 +292,7 @@ done`}
                 code={runnerScript}
                 filename="run_sample.sh"
                 language="bash"
-                caption="Run with: ./run_sample.sh SRR6303066 healthy — after exporting PROJECT, PRJ, and THREADS."
+                caption="Run with: ./run_sample.sh SRR6303066 healthy (after exporting PROJECT, PRJ, and THREADS)."
               />
 
               <Callout variant="pitfall" title="set -euo pipefail is load-bearing">
@@ -309,7 +309,7 @@ done`}
             <Section
               id="qc-criteria"
               title="QC acceptance criteria"
-              lede="Thresholds decided before looking at results. Gates chosen after seeing the data are not quality control — they are selection."
+              lede="Thresholds decided before looking at results. Gates chosen after seeing the data are not quality control: they are selection."
             >
               <div className="overflow-hidden rounded-xl border border-border">
                 <table className="stack-table w-full text-sm">
@@ -474,7 +474,7 @@ anova(betadisper(d, metadata$condition))`}
                 <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-border-strong bg-ink-600/[0.05]">
                   <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brass-800">
                     <Package className="w-3.5 h-3.5" aria-hidden="true" />
-                    Draft — verify before submission
+                    Draft: verify before submission
                   </span>
                   <CopyButton
                     text={methodsParagraph}

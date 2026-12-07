@@ -50,7 +50,7 @@ export default function WorkflowPage() {
               <code className="text-brand-strong text-[13px]">
                 /workflow#host-removal
               </code>{" "}
-              opens that step directly — useful when pointing a collaborator or
+              opens that step directly, useful when pointing a collaborator or
               a reviewer at one specific decision.
             </p>
           </Callout>
@@ -79,7 +79,7 @@ export default function WorkflowPage() {
               about host DNA. Human reads are removed separately, by alignment
               against GRCh38, and that step is required before functional
               profiling, assembly, or binning. MetaPhlAn tolerates host reads
-              because it only consults microbial markers — but depletion still
+              because it only consults microbial markers, but depletion still
               cuts compute and is often a condition of data deposition.
             </p>
             <Link

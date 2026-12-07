@@ -24,8 +24,8 @@ const researchTopics = [
   {
     title: "MAG reconstruction",
     description:
-      "MEGAHIT assembly, read mapping for coverage, MetaBAT2 binning, then CheckM2 quality assessment. This is the route to genomes of organisms absent from every reference database — the blind spot marker-gene profiling cannot cover.",
-    requires: "≥ 20–30 M non-host reads per sample; 64 GB+ RAM for assembly",
+      "MEGAHIT assembly, read mapping for coverage, MetaBAT2 binning, then CheckM2 quality assessment. This is the route to genomes of organisms absent from every reference database, the blind spot marker-gene profiling cannot cover.",
+    requires: "≥ 20 to 30 M non-host reads per sample; 64 GB+ RAM for assembly",
     citations: ["megahit", "metabat2", "checkm2", "mimag"],
   },
   {
@@ -39,13 +39,13 @@ const researchTopics = [
     title: "Strain-level profiling",
     description:
       "inStrain profiles population microdiversity from alignments against MAGs or reference genomes. It is SNP-aware and enforces coverage thresholds, which is why its strain calls survive review where marker-based inference does not.",
-    requires: "≥ 5–10× coverage of the target genome",
+    requires: "≥ 5 to 10× coverage of the target genome",
     citations: ["instrain"],
   },
   {
     title: "Genome annotation",
     description:
-      "Prokka for structural and functional annotation of recovered genomes; InterProScan for domain assignment. Annotate only bins that clear MIMAG completeness and contamination thresholds — annotating a contaminated bin propagates the contamination into your conclusions.",
+      "Prokka for structural and functional annotation of recovered genomes; InterProScan for domain assignment. Annotate only bins that clear MIMAG completeness and contamination thresholds: annotating a contaminated bin propagates the contamination into your conclusions.",
     requires: "≥ 50% complete and < 10% contaminated for medium quality",
     citations: ["prokka", "mimag"],
   },
@@ -82,9 +82,9 @@ export default function ResearchPage() {
           </h1>
           <p className="text-lg text-foreground/90 leading-relaxed">
             Read-based QC and profiling answer who is present and what the
-            community could do. These extensions answer harder questions —
+            community could do. These extensions answer harder questions:
             which genomes are actually there, which strains, which resistance
-            determinants — and each carries a substantially higher cost in
+            determinants. Each carries a substantially higher cost in
             sequencing depth, compute, and interpretive caution.
           </p>
         </div>
@@ -147,7 +147,7 @@ export default function ResearchPage() {
                 key={phase.phase}
                 className="border-b border-border py-5 grid grid-cols-[1fr] sm:grid-cols-[14rem_1fr] gap-x-8 gap-y-2"
               >
-                <h3 className="title-card text-[11px] text-ink-900">
+                <h3 className="font-sans text-base font-semibold text-ink-900">
                   {splitPhaseLabel(phase.phase).name}
                 </h3>
                 <p className="text-sm text-ink-600">

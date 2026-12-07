@@ -6,7 +6,7 @@ import { ImageResponse } from "next/og";
  * the portrait showcase PNG used before was cropped to a sliver and weighed
  * ~1 MB. The strip at the bottom is the subway map in miniature.
  */
-export const alt = "MetaLearn — A Reproducible Shotgun Metagenomics Pipeline";
+export const alt = "MetaLearn: A Reproducible Shotgun Metagenomics Pipeline";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

@@ -23,7 +23,7 @@ export default function LearnPage() {
           </h1>
           <p className="text-lg text-foreground/90 leading-relaxed">
             The pipeline pages give you the commands. These give you the reason
-            they take the shape they do — what shotgun data actually is, how the
+            they take the shape they do: what shotgun data actually is, how the
             archives are organised, what the file formats encode, and what each
             processing stage changes about the reads.
           </p>

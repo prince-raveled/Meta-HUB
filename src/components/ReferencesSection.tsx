@@ -13,15 +13,15 @@ const FEATURED = [
   "nearing2022",
 ];
 
-export function ReferencesSection({ index }: { index?: string }) {
+export function ReferencesSection() {
   const featured = FEATURED.map((id) =>
     references.find((r) => r.id === id)
   ).filter((r): r is NonNullable<typeof r> => Boolean(r));
 
   return (
-    <section className="py-20 sm:py-28 atmo-2" aria-labelledby="references-heading">
+    <section className="py-14 sm:py-20 atmo-2" aria-labelledby="references-heading">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading id="references-heading" index={index} label="Primary literature" title="Start with these six">
+        <SectionHeading id="references-heading" label="Primary literature" title="Start with these six">
           Method choices should be justified from the literature rather than
           from tool documentation. These are the papers that shaped the
           decisions on this site.
@@ -65,7 +65,7 @@ export function ReferencesSection({ index }: { index?: string }) {
             href="/methods#bibliography"
             className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-brand-strong transition-colors"
           >
-            Full bibliography — {references.length} sources, BibTeX export
+            Full bibliography: {references.length} sources, BibTeX export
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

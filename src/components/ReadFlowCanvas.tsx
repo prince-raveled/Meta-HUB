@@ -58,7 +58,7 @@ interface Palette {
   label: string;
   taxa: string[];
   mono: string;
-  serif: string;
+  sans: string;
 }
 
 const { raw: RAW, afterFastp: AFTER_FASTP, afterHost: AFTER_HOST } = heroRunCounts;
@@ -85,7 +85,7 @@ function readPalette(el: HTMLElement): Palette {
       rgb("--ink-400"),
     ],
     mono: v("--font-geist-mono") || "ui-monospace, monospace",
-    serif: v("--font-display") || "Georgia, serif",
+    sans: v("--font-geist-sans") || "system-ui, sans-serif",
   };
 }
 
@@ -376,7 +376,7 @@ function createReadFlow(canvas: HTMLCanvasElement, onCounts: Counts) {
     c.fillStyle = palette.label;
     c.font = `11px ${palette.mono}`;
     c.fillText("taxa", g.binsX, height * 0.12 - 6);
-    c.font = `italic 12px ${palette.serif}`;
+    c.font = `500 12px ${palette.sans}`;
     for (let i = 0; i < TAXA.length; i++) {
       const y = g.top + i * g.rowH;
       c.globalAlpha = 1;
@@ -473,12 +473,12 @@ export function ReadFlowCanvas() {
       if (fastp !== shown.fastp && fastpRef.current && fastpDeltaRef.current) {
         shown.fastp = fastp;
         fastpRef.current.textContent = fastp;
-        fastpDeltaRef.current.textContent = `−${(((RAW - afterFastp) / RAW) * 100).toFixed(2)}%`;
+        fastpDeltaRef.current.textContent = `${(((RAW - afterFastp) / RAW) * 100).toFixed(2)}% removed`;
       }
       if (host !== shown.host && hostRef.current && hostDeltaRef.current) {
         shown.host = host;
         hostRef.current.textContent = host;
-        hostDeltaRef.current.textContent = `−${(((afterFastp - afterHost) / afterFastp) * 100).toFixed(2)}%`;
+        hostDeltaRef.current.textContent = `${(((afterFastp - afterHost) / afterFastp) * 100).toFixed(2)}% removed`;
       }
     };
 
@@ -583,7 +583,7 @@ export function ReadFlowCanvas() {
             <span ref={fastpRef}>{rawText}</span>
           </dd>
           <dd className="font-mono text-[11px] tabular-nums text-[color:var(--line-pre)]">
-            <span ref={fastpDeltaRef}>−0.00%</span>
+            <span ref={fastpDeltaRef}>0.00% removed</span>
           </dd>
         </div>
         <div className="min-w-0">
@@ -592,7 +592,7 @@ export function ReadFlowCanvas() {
             <span ref={hostRef}>{rawText}</span>
           </dd>
           <dd className="font-mono text-[11px] tabular-nums text-muted-foreground">
-            <span ref={hostDeltaRef}>−0.00%</span>
+            <span ref={hostDeltaRef}>0.00% removed</span>
           </dd>
         </div>
       </dl>

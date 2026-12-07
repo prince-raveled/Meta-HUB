@@ -32,15 +32,15 @@ function SectionHeader({
   title,
   subtitle,
   id,
-  index,
+  label,
 }: {
   title: string;
   subtitle: string;
   id: string;
-  index: string;
+  label: string;
 }) {
   return (
-    <SectionHeading id={id} index={index} title={title}>
+    <SectionHeading id={id} label={label} title={title}>
       {subtitle}
     </SectionHeading>
   );
@@ -53,18 +53,18 @@ export default function HomePage() {
 
       <SupportBanner />
 
-      <VisualShowcase index="01" />
+      <VisualShowcase label="The samples" />
 
-      <SequencingComparison index="02" />
+      <SequencingComparison label="Choosing a method" />
 
       <section
-        className="py-20 sm:py-28 relative atmo-3"
+        className="py-14 sm:py-20 relative atmo-3"
         aria-labelledby="metagenomics-heading"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
           <SectionHeader
             id="metagenomics-heading"
-            index="03"
+            label="The approach"
             title="What metagenomics measures"
             subtitle="Sequencing all DNA in a sample gives community composition and metabolic potential without culturing anything."
           />
@@ -85,7 +85,7 @@ export default function HomePage() {
                 key={stat.label}
                 className={`glass rounded-xl p-5 border border-border border-t-2 flex flex-col ${STAT_ACCENTS[index % STAT_ACCENTS.length].border}`}
               >
-                <p className={`text-2xl font-bold mb-1 ${STAT_ACCENTS[index % STAT_ACCENTS.length].text}`}>
+                <p className={`font-display text-3xl font-semibold tabular-nums mb-1 ${STAT_ACCENTS[index % STAT_ACCENTS.length].text}`}>
                   {stat.value}
                 </p>
                 <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-3">
@@ -100,16 +100,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <PipelineRoadmap index="04" />
+      <PipelineRoadmap />
 
       <section
-        className="py-20 sm:py-28 bg-wash-mint atmo-1"
+        className="py-14 sm:py-20 bg-wash-mint atmo-1"
         aria-labelledby="requirements-heading"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             id="requirements-heading"
-            index="05"
+            label="Hardware"
             title="What the hardware has to support"
             subtitle="Databases dominate the storage budget: CHOCOPhlAn is ~33 GB before HUMAnN's ChocoPhlAn and UniRef50 are added."
           />
@@ -118,13 +118,13 @@ export default function HomePage() {
       </section>
 
       <section
-        className="py-20 sm:py-28 relative atmo-3"
+        className="py-14 sm:py-20 relative atmo-3"
         aria-labelledby="workflow-heading"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
           <SectionHeader
             id="workflow-heading"
-            index="06"
+            label="The pipeline"
             title="The pipeline, step by step"
             subtitle="ENA retrieval through host depletion and profiling. Each step opens with its rationale, exact commands, parameter justifications, quality gates, and known biases."
           />
@@ -136,13 +136,13 @@ export default function HomePage() {
       </section>
 
       <section
-        className="py-20 sm:py-28 bg-surface atmo-2"
+        className="py-14 sm:py-20 bg-surface atmo-2"
         aria-labelledby="paths-heading"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             id="paths-heading"
-            index="07"
+            label="Learning paths"
             title="Where to start"
             subtitle="Three entry points, depending on whether the unfamiliar part is the shell, the QC, or the profiling."
           />
@@ -155,13 +155,13 @@ export default function HomePage() {
       </section>
 
       <section
-        className="py-20 sm:py-28 atmo-1"
+        className="py-14 sm:py-20 atmo-1"
         aria-labelledby="tools-heading"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             id="tools-heading"
-            index="08"
+            label="Toolkit"
             title="Tools, with their trade-offs"
             subtitle="Each page carries pinned versions, parameter rationale, known biases, primary citations, and the alternatives worth considering instead."
           />
@@ -173,9 +173,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <HumannModeComparison index="09" />
+      <HumannModeComparison label="Functional profiling" />
 
-      <ReferencesSection index="10" />
+      <ReferencesSection />
     </>
   );
 }

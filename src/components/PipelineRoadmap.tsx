@@ -15,16 +15,16 @@ const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
  * typographically identical and the distinction lives where it belongs: an
  * italic qualifier, and the weight of the plate numeral.
  */
-export function PipelineRoadmap({ index }: { index?: string }) {
+export function PipelineRoadmap() {
   const ref = useRevealRef<HTMLOListElement>();
 
   return (
     <section
-      className="py-20 sm:py-28 bg-wash-lime atmo-2"
+      className="py-14 sm:py-20 bg-wash-lime atmo-2"
       aria-labelledby="roadmap-heading"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading id="roadmap-heading" index={index} label="Full Metapipeline Order" title="The complete analysis roadmap" className="mb-14">
+        <SectionHeading id="roadmap-heading" label="Full Metapipeline Order" title="The complete analysis roadmap" className="mb-14">
           Core QC and read-based profiling are covered in depth here. The
           optional stages extend to MAG reconstruction, AMR detection, strain
           profiling, and publication-ready visualisation.
@@ -43,7 +43,7 @@ export function PipelineRoadmap({ index }: { index?: string }) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "font-display text-lg leading-none pt-[3px] select-none",
+                    "font-display text-xl font-semibold leading-none pt-[3px] select-none",
                     optional ? "text-ink-300" : "text-brass-600"
                   )}
                 >
@@ -52,11 +52,11 @@ export function PipelineRoadmap({ index }: { index?: string }) {
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2.5">
-                    <h3 className="title-card text-[11px] text-ink-900">
+                    <h3 className="font-sans text-base sm:text-lg font-semibold text-ink-900">
                       {name}
                     </h3>
                     {optional && (
-                      <span className="font-display italic text-[13px] text-ink-400">
+                      <span className="rounded-full border border-border-strong px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-ink-500">
                         optional
                       </span>
                     )}

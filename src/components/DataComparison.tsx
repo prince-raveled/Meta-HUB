@@ -4,13 +4,13 @@ import { sequencingComparison, humannModeComparison } from "@/data/site";
 import { useRevealRef } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 
-export function SequencingComparison({ index }: { index?: string }) {
+export function SequencingComparison({ label }: { label?: string }) {
   const ref = useRevealRef<HTMLTableSectionElement>();
   return (
-    <section className="py-20 sm:py-28 atmo-1" aria-labelledby="seq-compare-heading">
+    <section className="py-14 sm:py-20 atmo-1" aria-labelledby="seq-compare-heading">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading id="seq-compare-heading" index={index} title="Amplicon vs Shotgun">
-          Metagenomics sequences everything directly from the environment —
+        <SectionHeading id="seq-compare-heading" label={label} title="Amplicon vs Shotgun">
+          Metagenomics sequences everything directly from the environment,
           revealing who is present and what they can do without culturing in the lab.
         </SectionHeading>
 
@@ -43,14 +43,14 @@ export function SequencingComparison({ index }: { index?: string }) {
   );
 }
 
-export function HumannModeComparison({ index }: { index?: string }) {
+export function HumannModeComparison({ label }: { label?: string }) {
   return (
     <section
-      className="py-20 sm:py-28 bg-wash-sky atmo-3"
+      className="py-14 sm:py-20 bg-wash-sky atmo-3"
       aria-labelledby="humann-compare-heading"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading id="humann-compare-heading" index={index} title="HUMAnN: Full vs Protein-Only Mode">
+        <SectionHeading id="humann-compare-heading" label={label} title="HUMAnN: Full vs Protein-Only Mode">
           After running MetaPhlAn externally, use{" "}
           <code className="text-brand-strong text-sm">--bypass-prescreen --bypass-nucleotide-search</code>{" "}
           for laptop-friendly functional profiling. You retain gene families and pathways

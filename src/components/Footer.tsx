@@ -20,7 +20,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-muted-foreground text-sm max-w-md leading-relaxed mb-4">
-              A learning guide for shotgun metagenomics — from NCBI downloads and
+              A learning guide for shotgun metagenomics, from NCBI downloads and
               micromamba setup through MetaPhlAn taxonomy and HUMAnN functional profiling.
             </p>
             <p className="text-xs text-muted-foreground">

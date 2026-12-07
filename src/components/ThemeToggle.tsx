@@ -60,7 +60,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         type="button"
         onClick={toggle}
         aria-label={label}
-        title={`${label} — the comb jelly glows only in the dark`}
+        title={`${label}: the comb jelly glows only in the dark`}
         className={cn(
           "relative h-10 w-10 overflow-hidden rounded-full border border-border-strong",
           "transition-transform duration-200 hover:scale-105 active:scale-95",

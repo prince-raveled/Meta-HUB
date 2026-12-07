@@ -74,43 +74,43 @@ export const qcCheckpoints: QcCheckpoint[] = [
   {
     metric: "Adapter content after trimming",
     target: "< 1%",
-    investigateIf: "Any position exceeds 5% — check the adapter sequence used",
+    investigateIf: "Any position exceeds 5%: check the adapter sequence used",
     source: "FastQC → Adapter content",
   },
   {
     metric: "Read retention through fastp",
     target: "> 80% of read pairs kept",
-    investigateIf: "< 70% — usually a failing library or an over-aggressive quality filter",
+    investigateIf: "< 70%: usually a failing library or an over-aggressive quality filter",
     source: "fastp JSON → filtering_result",
   },
   {
     metric: "Duplication level",
     target: "< 30% for a typical stool library",
-    investigateIf: "> 50% — over-amplified library, low input DNA",
+    investigateIf: "> 50%: over-amplified library, low input DNA",
     source: "FastQC → Sequence duplication levels",
   },
   {
     metric: "Host alignment rate",
-    target: "Stool: < 5%. Biopsy, saliva, skin: 50–90% is normal",
-    investigateIf: "Unexpectedly high for the sample type — check for host contamination during extraction",
+    target: "Stool: < 5%. Biopsy, saliva, skin: 50 to 90% is normal",
+    investigateIf: "Unexpectedly high for the sample type: check for host contamination during extraction",
     source: "Bowtie2 stderr → overall alignment rate",
   },
   {
     metric: "Non-host depth after removal",
-    target: "≥ 1–2 M reads for species-level MetaPhlAn; ≥ 5 M for HUMAnN pathways; ≥ 20 M for assembly",
-    investigateIf: "Below the threshold for your intended analysis — the sample cannot support it",
+    target: "≥ 1 to 2 M reads for species-level MetaPhlAn; ≥ 5 M for HUMAnN pathways; ≥ 20 M for assembly",
+    investigateIf: "Below the threshold for your intended analysis: the sample cannot support it",
     source: "seqkit stats / FastQC on host-removed FASTQ",
   },
   {
     metric: "MetaPhlAn unclassified fraction",
-    target: "< 20–30% for human gut",
-    investigateIf: "Higher — either a poorly characterised community, or upstream QC failure",
+    target: "< 20 to 30% for human gut",
+    investigateIf: "Higher: either a poorly characterised community or upstream QC failure",
     source: "MetaPhlAn profile → UNCLASSIFIED row",
   },
   {
     metric: "HUMAnN unaligned reads",
     target: "Depends heavily on community and UniRef level",
-    investigateIf: "> 50% unaligned — consider UniRef90, deeper sequencing, or accept limited functional coverage",
+    investigateIf: "> 50% unaligned: consider UniRef90, deeper sequencing, or accept limited functional coverage",
     source: "HUMAnN log → total reads unaligned after translated search",
   },
 ];
@@ -134,7 +134,7 @@ export const limitations: Limitation[] = [
     body:
       "MetaPhlAn and normalised HUMAnN tables sum to a constant. Abundances are therefore not independent: one taxon increasing forces every other to appear to decrease. Standard tests (t-test, Wilcoxon, Pearson correlation) applied directly to proportions produce inflated false positive rates.",
     mitigation:
-      "Work in log-ratio space — centred log-ratio (CLR) transform, Aitchison distance for ordination — or use a method built for compositions such as ANCOM-BC or ALDEx2. Report results from at least two differential-abundance methods and treat the intersection as the confident set.",
+      "Work in log-ratio space, using the centred log-ratio (CLR) transform and Aitchison distance for ordination, or use a method built for compositions such as ANCOM-BC or ALDEx2. Report results from at least two differential-abundance methods and treat the intersection as the confident set.",
     citations: ["compositional", "ancombc", "aldex2", "nearing2022"],
   },
   {
@@ -149,7 +149,7 @@ export const limitations: Limitation[] = [
     id: "reference-bias",
     title: "Marker-gene profiling cannot see what is not in the database",
     body:
-      "MetaPhlAn assigns reads to clade-specific markers derived from known genomes. Organisms with no representative in CHOCOPhlAn are invisible — they land in the unclassified fraction rather than being reported as novel. This bias is strongest in under-studied environments (soil, marine, non-human hosts).",
+      "MetaPhlAn assigns reads to clade-specific markers derived from known genomes. Organisms with no representative in CHOCOPhlAn are invisible: they land in the unclassified fraction rather than being reported as novel. This bias is strongest in under-studied environments (soil, marine, non-human hosts).",
     mitigation:
       "Report the unclassified fraction alongside every profile. For novel-taxon discovery, complement read-based profiling with assembly and binning to recover MAGs. MetaPhlAn 4's SGB model narrows but does not close this gap.",
     citations: ["metaphlan4", "cami2", "sun2021bench"],
@@ -175,7 +175,7 @@ export const limitations: Limitation[] = [
     id: "absolute-abundance",
     title: "Relative abundance is not absolute abundance",
     body:
-      "Sequencing measures proportions. A taxon can hold a constant absolute load while its relative abundance falls simply because total microbial biomass rose. Disease states that change total load — inflammation, antibiotics, diarrhoea — make this failure mode common rather than exotic.",
+      "Sequencing measures proportions. A taxon can hold a constant absolute load while its relative abundance falls simply because total microbial biomass rose. Disease states that change total load (inflammation, antibiotics, diarrhoea) make this failure mode common rather than exotic.",
     mitigation:
       "Add an orthogonal measurement of microbial load (flow cytometry, qPCR of 16S copies, or a synthetic spike-in) if absolute claims matter to the conclusion.",
     citations: ["compositional"],
@@ -197,28 +197,28 @@ export const statisticalGuidance = [
     id: "normalisation",
     question: "How should I normalise before comparing samples?",
     answer:
-      "HUMAnN gene families are reported in RPK, which scales with library size — never compare RPK across samples. Normalise with humann_renorm_table (--units cpm or relpop) first. MetaPhlAn already reports relative abundance, so no further depth normalisation is needed, but a CLR transform is still required before most statistical tests.",
+      "HUMAnN gene families are reported in RPK, which scales with library size, so never compare RPK across samples. Normalise with humann_renorm_table (--units cpm or relpop) first. MetaPhlAn already reports relative abundance, so no further depth normalisation is needed, but a CLR transform is still required before most statistical tests.",
     citations: ["compositional", "rarefy"],
   },
   {
     id: "ordination",
     question: "Which distance and ordination should I use?",
     answer:
-      "For compositional profiles, Aitchison distance (Euclidean distance on CLR-transformed abundances) with PCA is the principled choice. Bray–Curtis with PCoA remains the field convention and is acceptable if you say so explicitly; test group separation with PERMANOVA (vegan::adonis2) and always check dispersion with betadisper, since PERMANOVA confounds location and dispersion differences.",
+      "For compositional profiles, Aitchison distance (Euclidean distance on CLR-transformed abundances) with PCA is the principled choice. Bray-Curtis with PCoA remains the field convention and is acceptable if you say so explicitly; test group separation with PERMANOVA (vegan::adonis2) and always check dispersion with betadisper, since PERMANOVA confounds location and dispersion differences.",
     citations: ["compositional", "phyloseq"],
   },
   {
     id: "differential",
     question: "Which differential-abundance method?",
     answer:
-      "No method dominates across datasets. Benchmarks show large disagreement between tools, so run at least two with different assumptions — for example ANCOM-BC and ALDEx2 — and report both the union and the intersection. Always control the false discovery rate (Benjamini–Hochberg) across the full feature set, not per-taxon.",
+      "No method dominates across datasets. Benchmarks show large disagreement between tools, so run at least two with different assumptions, for example ANCOM-BC and ALDEx2, and report both the union and the intersection. Always control the false discovery rate (Benjamini-Hochberg) across the full feature set, not per-taxon.",
     citations: ["nearing2022", "ancombc", "aldex2"],
   },
   {
     id: "prevalence",
     question: "Should I filter low-prevalence features?",
     answer:
-      "Yes, and decide the rule before you look at the results. A common choice is retaining features present above a small abundance threshold in at least 10–20% of samples. Prevalence filtering reduces the multiple-testing burden; abundance-based filtering that depends on group labels does not — that is circular and inflates significance.",
+      "Yes, and decide the rule before you look at the results. A common choice is retaining features present above a small abundance threshold in at least 10 to 20% of samples. Prevalence filtering reduces the multiple-testing burden; abundance-based filtering that depends on group labels does not, that is circular and inflates significance.",
     citations: ["nearing2022"],
   },
   {

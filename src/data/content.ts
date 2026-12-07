@@ -20,7 +20,7 @@ export const keyInsights = {
       label: "Host alignment, disease",
       value: "4.73%",
       reading:
-        "Roughly 60× higher, but still low in absolute terms. Consistent with mucosal shedding — not a QC failure.",
+        "Roughly 60× higher, but still low in absolute terms. Consistent with mucosal shedding, not a QC failure.",
     },
     {
       label: "CHOCOPhlAn SGB release",
@@ -127,9 +127,9 @@ export const tools: Tool[] = [
     outputInterpretation:
       "Output: S01_1_fastqc.html, S01_1_fastqc.zip per input file. After trimming: S01_R1.trim_fastqc.html. Check per-base quality, adapter content, duplication, and GC modules.",
     commonErrors: [
-      "Out of memory — reduce threads with -t or split large files",
-      "Missing Java — FastQC requires Java 11+",
-      "Empty output dir — create -o directory first",
+      "Out of memory: reduce threads with -t or split large files",
+      "Missing Java: FastQC requires Java 11+",
+      "Empty output dir: create -o directory first",
     ],
     references: [
       { title: "FastQC GitHub", url: "https://github.com/s-andrews/FastQC" },
@@ -158,13 +158,13 @@ export const tools: Tool[] = [
       },
     ],
     caveats: [
-      "FastQC modules are calibrated for whole-genome resequencing. Metagenomes routinely fail 'Per sequence GC content' and 'Sequence duplication levels' for biological reasons — mixed-GC communities and genuinely abundant organisms — not technical ones.",
+      "FastQC modules are calibrated for whole-genome resequencing. Metagenomes routinely fail 'Per sequence GC content' and 'Sequence duplication levels' for biological reasons: mixed-GC communities and genuinely abundant organisms, not technical ones.",
       "A red flag in FastQC is a prompt to look, never an instruction to discard the sample.",
     ],
     alternatives: [
       {
         name: "seqkit stats",
-        when: "You only need read counts, length distribution, and total bases — far faster than a full FastQC pass.",
+        when: "You only need read counts, length distribution, and total bases, far faster than a full FastQC pass.",
       },
       {
         name: "fastp report",
@@ -195,8 +195,8 @@ export const tools: Tool[] = [
     outputInterpretation:
       "trimmed/: S03_R1.trim.fastq.gz, S03_R2.trim.fastq.gz. Reports: S03_fastp.html, S03_fastp.json. Target >80% read retention.",
     commonErrors: [
-      "Paired-end mismatch — verify _1/_2 naming",
-      "Low retention — tune -q and -l quality thresholds",
+      "Paired-end mismatch: verify _1/_2 naming",
+      "Low retention: tune -q and -l quality thresholds",
     ],
     references: [{ title: "fastp GitHub", url: "https://github.com/OpenGene/fastp" }],
     category: "qc",
@@ -206,7 +206,7 @@ export const tools: Tool[] = [
       {
         flag: "--detect_adapter_for_pe",
         rationale:
-          "Infers the adapter sequence from overlapping read pairs instead of assuming TruSeq. Worth setting explicitly — for paired-end input fastp otherwise relies on per-read overlap analysis alone.",
+          "Infers the adapter sequence from overlapping read pairs instead of assuming TruSeq. Worth setting explicitly: for paired-end input fastp otherwise relies on per-read overlap analysis alone.",
       },
       {
         flag: "-q / -u",
@@ -231,7 +231,7 @@ export const tools: Tool[] = [
       {
         flag: "--cut_front / --cut_tail",
         rationale:
-          "Sliding-window quality trimming. Off by default and best left off unless FastQC shows a genuine quality collapse — aggressive trimming shortens reads and biases which taxa still map.",
+          "Sliding-window quality trimming. Off by default and best left off unless FastQC shows a genuine quality collapse. Aggressive trimming shortens reads and biases which taxa still map.",
         sensitive: true,
       },
     ],
@@ -273,9 +273,9 @@ export const tools: Tool[] = [
     outputInterpretation:
       "Outputs: S03_nohost_R1.fastq.gz, S03_nohost_R2.fastq.gz. Log shows alignment rate (e.g. 0.08% healthy, 4.73% disease).",
     commonErrors: [
-      "Index not built — run bowtie2-build first",
-      "Wrong reference path — verify GRCh38_index prefix",
-      "Disk space — host_removed files are large",
+      "Index not built: run bowtie2-build first",
+      "Wrong reference path: verify GRCh38_index prefix",
+      "Disk space: host_removed files are large",
     ],
     references: [
       { title: "Bowtie2", url: "https://github.com/BenLangmead/bowtie2" },
@@ -296,7 +296,7 @@ export const tools: Tool[] = [
         flag: "--un-conc-gz",
         value: "..._nohost_R%.fastq.gz",
         rationale:
-          "Writes pairs where neither mate aligned concordantly — the microbial fraction. The % is replaced by 1 and 2, so one flag produces both output files.",
+          "Writes pairs where neither mate aligned concordantly: the microbial fraction. The % is replaced by 1 and 2, so one flag produces both output files.",
         sensitive: true,
       },
       {
@@ -315,7 +315,7 @@ export const tools: Tool[] = [
         flag: "2>",
         value: "logs/*.log",
         rationale:
-          "Bowtie2 writes its alignment summary to stderr. That summary is your host-contamination measurement — capture it or you lose the number.",
+          "Bowtie2 writes its alignment summary to stderr. That summary is your host-contamination measurement: capture it or you lose the number.",
       },
     ],
     caveats: [
@@ -352,7 +352,7 @@ export const tools: Tool[] = [
     outputInterpretation:
       "Key files: multiqc_report.html, multiqc_general_stats.txt, fastqc-status-check-heatmap.txt, fastp_filtered_reads_plot.txt.",
     commonErrors: [
-      "No modules found — ensure FastQC/fastp outputs exist in search path",
+      "No modules found: ensure FastQC/fastp outputs exist in search path",
       "Use -m fastqc,fastp to limit modules",
     ],
     references: [{ title: "MultiQC GitHub", url: "https://github.com/MultiQC/MultiQC" }],
@@ -380,7 +380,7 @@ export const tools: Tool[] = [
       },
     ],
     caveats: [
-      "MultiQC infers sample identity from filenames. Inconsistent naming across pipeline stages silently produces duplicate or merged rows — the single most common cause of a confusing report.",
+      "MultiQC infers sample identity from filenames. Inconsistent naming across pipeline stages silently produces duplicate or merged rows. This is the single most common cause of a confusing report.",
       "multiqc_data/*.txt files are the machine-readable version of every plot. Use those for figures rather than screenshotting the HTML.",
     ],
   },
@@ -408,8 +408,8 @@ export const tools: Tool[] = [
     outputInterpretation:
       "profile.txt: relative abundances, taxonomy, read counts, unclassified fraction. merged_*.tsv for barplots, heatmaps, PCA.",
     commonErrors: [
-      "Database not installed — metaphlan --install",
-      "Low mapping — check read quality and host removal",
+      "Database not installed: metaphlan --install",
+      "Low mapping: check read quality and host removal",
     ],
     references: [
       { title: "MetaPhlAn 4", url: "https://github.com/biobakery/MetaPhlAn" },
@@ -422,7 +422,7 @@ export const tools: Tool[] = [
         flag: "-x",
         value: "mpa_vJan25_CHOCOPhlAnSGB_202503",
         rationale:
-          "Pins the marker database release. This is the single most important reproducibility parameter in the pipeline — the same reads against a different release give different clade names and different abundances.",
+          "Pins the marker database release. This is the single most important reproducibility parameter in the pipeline: the same reads against a different release give different clade names and different abundances.",
         sensitive: true,
       },
       {
@@ -457,7 +457,7 @@ export const tools: Tool[] = [
     ],
     caveats: [
       "MetaPhlAn estimates the relative abundance of cells, not of reads. Its output is therefore not directly comparable to k-mer classifiers such as Kraken2, which report read proportions.",
-      "Organisms absent from CHOCOPhlAn cannot be reported. They land in the unclassified fraction rather than appearing as novel — a systematic blind spot in under-characterised environments.",
+      "Organisms absent from CHOCOPhlAn cannot be reported. They land in the unclassified fraction rather than appearing as novel. This is a systematic blind spot in under-characterised environments.",
       "Marker-based alpha diversity is bounded by the database. Never compare diversity values across profilers or across database releases.",
     ],
     alternatives: [
@@ -482,7 +482,7 @@ export const tools: Tool[] = [
     description:
       "Functional profiling with ChocoPhlAn (nucleotide) and UniRef50 (DIAMOND). Bypass prescreen/nucleotide search when MetaPhlAn run externally.",
     whyUse:
-      "Links community function to pathways. Outputs genefamilies.tsv, pathabundance.tsv, pathcoverage.tsv — normalize with humann_renorm_table.",
+      "Links community function to pathways. Outputs genefamilies.tsv, pathabundance.tsv, pathcoverage.tsv: normalize with humann_renorm_table.",
     installation: [
       "micromamba create -p $PROJECT/envs/humann-env -c biobakery -c bioconda humann diamond bowtie2",
       "humann_databases --download chocophlan full $PROJECT/dbs/humann/chocophlan",
@@ -497,9 +497,9 @@ export const tools: Tool[] = [
     outputInterpretation:
       "genefamilies.tsv (UniRef, RPK), pathabundance.tsv, pathcoverage.tsv. CPM normalization for cross-sample comparison. 15+ hours possible on large samples.",
     commonErrors: [
-      "Database paths — humann_config --print",
-      "Long runtime — use bypass flags after external MetaPhlAn",
-      "Insufficient depth — recommend >5M reads",
+      "Database paths: humann_config --print",
+      "Long runtime: use bypass flags after external MetaPhlAn",
+      "Insufficient depth: recommend >5M reads",
     ],
     references: [
       { title: "HUMAnN 3 GitHub", url: "https://github.com/biobakery/humann" },
@@ -526,12 +526,12 @@ export const tools: Tool[] = [
         flag: "--protein-database",
         value: "uniref50 | uniref90",
         rationale:
-          "UniRef90 is the HUMAnN default and gives finer functional resolution for well-characterised communities such as human gut. UniRef50 clusters more aggressively — more sensitive, coarser annotation.",
+          "UniRef90 is the HUMAnN default and gives finer functional resolution for well-characterised communities such as human gut. UniRef50 clusters more aggressively: more sensitive, but coarser annotation.",
         sensitive: true,
       },
       {
         flag: "--threads",
-        value: "4–8",
+        value: "4 to 8",
         rationale:
           "Passed to DIAMOND and Bowtie2. Translated search is the bottleneck; memory, not cores, is usually the binding constraint.",
       },
@@ -542,7 +542,7 @@ export const tools: Tool[] = [
       },
     ],
     caveats: [
-      "Gene family abundances are reported in RPK — reads per kilobase — which scales with library size. Comparing raw RPK across samples compares sequencing depth, not biology. Normalise with humann_renorm_table first.",
+      "Gene family abundances are reported in RPK, reads per kilobase, which scales with library size. Comparing raw RPK across samples compares sequencing depth, not biology. Normalise with humann_renorm_table first.",
       "A high unaligned fraction (over half the reads here) is common and means functional coverage is partial. Report it rather than presenting pathway abundances as complete.",
       "Pathway abundance is defined against MetaCyc and inferred from gene family presence. It is a statement about genomic potential, not about expressed or active metabolism.",
       "Concatenating samples before running HUMAnN destroys within-group variance and makes statistical testing impossible. Run per sample and join with humann_join_tables.",
@@ -565,11 +565,11 @@ export const learnSections: LearnSection[] = [
     id: "metagenomics",
     title: "What is Metagenomics?",
     slug: "what-is-metagenomics",
-    description: "Shotgun vs amplicon — who is there and what they can do.",
+    description: "Shotgun vs amplicon: who is there and what they can do.",
     content: [
       "Metagenomics studies genetic material recovered directly from environmental samples without culturing.",
-      "Amplicon sequencing (e.g. 16S) targets one gene — cheaper, answers 'who is there?'",
-      "Shotgun metagenomics sequences all DNA — answers who is there, which genes are present, and what functions they encode.",
+      "Amplicon sequencing (e.g. 16S) targets one gene. It is cheaper and answers 'who is there?'",
+      "Shotgun metagenomics sequences all DNA and answers who is there, which genes are present, and what functions they encode.",
       "This curriculum follows a production shotgun workflow: download → QC → host removal → MetaPhlAn → HUMAnN.",
     ],
   },
@@ -600,7 +600,7 @@ export const learnSections: LearnSection[] = [
       "Separate raw, trimmed, host_removed, fastqc, multiqc, metaphlan, humann, dbs, envs, logs, and results.",
       "Split by BioProject and condition: $PROJECT/raw/$PRJ/{healthy,disease}/",
       "Environments: sra-env, qc-env (fastqc/fastp/multiqc), hostrm-env (bowtie2), metaphlan-env, humann-env.",
-      "Never mix raw and processed files — maintain tree structure from day one.",
+      "Never mix raw and processed files: maintain tree structure from day one.",
     ],
     fileTree: [
       "metagenomics/",
@@ -628,7 +628,7 @@ export const learnSections: LearnSection[] = [
       "Shotgun sequencing randomly fragments all DNA and sequences millions of short reads in parallel.",
       "Unlike 16S amplicon, shotgun captures all genomic content including functional genes.",
       "Paired-end data produces R1 and R2 files that must be processed together through the entire pipeline.",
-      "Read depth determines sensitivity — deeper sequencing reveals rare taxa and functions.",
+      "Read depth determines sensitivity: deeper sequencing reveals rare taxa and functions.",
     ],
   },
   {
@@ -637,7 +637,7 @@ export const learnSections: LearnSection[] = [
     slug: "fastq-files",
     description: "Naming conventions and paired-end structure.",
     content: [
-      "FASTQ: four lines per read — header, sequence, separator, quality scores.",
+      "FASTQ has four lines per read: header, sequence, separator, quality scores.",
       "Naming: S01_1.fastq.gz (R1), S01_2.fastq.gz (R2) for sample S01.",
       "After fastp: S01_R1.trim.fastq.gz, S01_R2.trim.fastq.gz.",
       "After host removal: S01_nohost_R1.fastq.gz, S01_nohost_R2.fastq.gz.",
@@ -651,9 +651,9 @@ export const learnSections: LearnSection[] = [
     description: "Shell skills for metagenomics pipelines.",
     content: [
       "Navigate: cd, ls, pwd, tree. View: head, less, cat. Process: nohup, ps, top.",
-      "Variables: PROJECT=~/metagenomics, PRJ=PRJNA801448 — set before each session.",
-      "Loops: for r1 in *_1.fastq.gz; do ... done — standard for per-sample processing.",
-      "conda activate $PROJECT/envs/qc-env — switch environments between pipeline stages.",
+      "Variables: set PROJECT=~/metagenomics and PRJ=PRJNA801448 before each session.",
+      "Loops: for r1 in *_1.fastq.gz; do ... done is the standard pattern for per-sample processing.",
+      "Switch environments between pipeline stages with conda activate $PROJECT/envs/qc-env.",
       "Redirect logs: 2> $PROJECT/logs/fastqc_raw.err",
     ],
   },
@@ -663,12 +663,12 @@ export const learnSections: LearnSection[] = [
     slug: "quality-control",
     description: "FastQC → fastp → FastQC → host removal → FastQC → MultiQC.",
     content: [
-      "Stage 1: FastQC on RAW reads — assess adapters, quality, GC, duplication.",
-      "Stage 2: fastp trimming — outputs trimmed FASTQ + per-sample HTML/JSON.",
-      "Stage 3: FastQC on TRIMMED reads — confirm quality improvement.",
-      "Stage 4: Bowtie2 host removal against GRCh38 — retain unmapped microbial reads.",
-      "Stage 5: FastQC on HOST-REMOVED reads — final QC before profiling.",
-      "Stage 6: MultiQC — aggregate all reports into multiqc_report.html.",
+      "Stage 1: FastQC on RAW reads to assess adapters, quality, GC, duplication.",
+      "Stage 2: fastp trimming, which outputs trimmed FASTQ + per-sample HTML/JSON.",
+      "Stage 3: FastQC on TRIMMED reads to confirm quality improvement.",
+      "Stage 4: Bowtie2 host removal against GRCh38 to retain unmapped microbial reads.",
+      "Stage 5: FastQC on HOST-REMOVED reads as the final QC before profiling.",
+      "Stage 6: MultiQC aggregates all reports into multiqc_report.html.",
     ],
     commands: [
       "fastqc -t 4 $PROJECT/raw/$PRJ/healthy/*.fastq.gz -o $PROJECT/fastqc/$PRJ/healthy",
@@ -685,7 +685,7 @@ export const learnSections: LearnSection[] = [
       "Index with bowtie2-build GRCh38.primary_assembly.genome.fa.gz GRCh38_index.",
       "Align trimmed pairs; --un-conc-gz writes unmapped (microbial) reads.",
       "Trimming ≠ contamination removal. Host removal is required for HUMAnN and assembly.",
-      "MetaPhlAn uses microbial markers only — human reads don't match, but removal still helps downstream.",
+      "MetaPhlAn uses microbial markers only: human reads don't match, but removal still helps downstream.",
     ],
     commands: [
       "bowtie2 --very-sensitive -p 8 -x $PROJECT/dbs/human/GRCh38/GRCh38_index \\",
@@ -700,7 +700,7 @@ export const learnSections: LearnSection[] = [
     slug: "metaphlan-profiling",
     description: "Marker-gene taxonomy with CHOCOPhlAn vJan2025.",
     content: [
-      "MetaPhlAn infers taxonomy from unique clade-specific marker genes — faster than full-genome mapping.",
+      "MetaPhlAn infers taxonomy from unique clade-specific marker genes, faster than full-genome mapping.",
       "Database: mpa_vJan25_CHOCOPhlAnSGB_202503 (~33 GB). Install with metaphlan --install.",
       "Input: host-removed paired FASTQs as \"r1\",\"r2\" with --input_type fastq.",
       "Outputs per sample: ${sample}_profile.txt and ${sample}_map.bowtie2.bz2.",
@@ -741,7 +741,7 @@ export const learnSections: LearnSection[] = [
       "Install: curl micromamba binary to ~/.local/bin and run eval \"$(micromamba shell hook -s bash)\".",
       "Create isolated envs per stage: qc-env, metaphlan-env, hostrm-env, humann-env.",
       "Activate with: micromamba activate $HOME/metapipeline/envs/qc-env",
-      "Pin Python versions per tool — HUMAnN env uses python=3.9; QC env uses python=3.10.",
+      "Pin Python versions per tool: HUMAnN env uses python=3.9; QC env uses python=3.10.",
     ],
     commands: [
       'curl -L https://micromamba.snakepit.net/api/micromamba/linux-64/latest | tar -xvj bin/micromamba',

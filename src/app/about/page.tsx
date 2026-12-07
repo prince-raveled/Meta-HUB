@@ -23,7 +23,7 @@ const principles = [
   {
     title: "Every command was run",
     description:
-      "The commands, file names, sizes, runtimes, and alignment rates on this site come from an executed pipeline on a real public dataset — not from documentation examples. Where a number is quoted, it was observed.",
+      "The commands, file names, sizes, runtimes, and alignment rates on this site come from an executed pipeline on a real public dataset, not from documentation examples. Where a number is quoted, it was observed.",
   },
   {
     title: "Parameters carry their reasons",
@@ -47,7 +47,7 @@ const inScope = [
 ];
 
 const outOfScope = [
-  "Wet-lab protocols — extraction, library prep, and sequencing chemistry",
+  "Wet-lab protocols: extraction, library prep, and sequencing chemistry",
   "Study design and power analysis beyond general guidance",
   "Assembly, binning, and MAG curation (surveyed, not taught, on the Research page)",
   "Clinical interpretation or any diagnostic use",
@@ -158,8 +158,8 @@ export default function AboutPage() {
           <p className="text-foreground/90 leading-relaxed mb-6 text-sm">
             If a command fails, a threshold looks wrong, or a claim is not
             supported by the citation attached to it, that is worth reporting.
-            Include the tool version and database release you were running —
-            without those, most metagenomics discrepancies cannot be
+            Include the tool version and database release you were running.
+            Without those, most metagenomics discrepancies cannot be
             reproduced.
           </p>
           <div className="flex flex-wrap gap-3">

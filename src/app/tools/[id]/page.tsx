@@ -137,7 +137,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
             <DocSection
               title="Parameters"
               icon={<Sliders className="w-5 h-5 text-ink-600" />}
-              lede="Every flag with the reason it is set that way. Flagged rows change the biological result, not just the runtime — those are the ones you will be asked to justify."
+              lede="Every flag with the reason it is set that way. Flagged rows change the biological result, not just the runtime. Those are the ones you will be asked to justify."
             >
               <ParameterTable parameters={tool.parameters} />
             </DocSection>
