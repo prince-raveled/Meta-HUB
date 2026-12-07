@@ -1,13 +1,5 @@
 import Link from "next/link";
-import {
-  FlaskConical,
-  FileText,
-  ArrowRight,
-  Dna,
-  Shield,
-  Microscope,
-  BarChart3,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/Callout";
 import { CitationList } from "@/components/Citation";
@@ -20,9 +12,16 @@ export const metadata: Metadata = {
     "Beyond read-based profiling: MAG reconstruction, AMR screening, strain-level profiling, annotation, and the compositional statistics that make results defensible.",
 };
 
+/** Figure numerals stand in for icons: one accent each, in a fixed order. */
+const NUMERAL_COLOURS = [
+  "text-highlight-cyan",
+  "text-highlight-magenta",
+  "text-highlight-violet",
+  "text-highlight-lime",
+] as const;
+
 const researchTopics = [
   {
-    icon: FlaskConical,
     title: "MAG reconstruction",
     description:
       "MEGAHIT assembly, read mapping for coverage, MetaBAT2 binning, then CheckM2 quality assessment. This is the route to genomes of organisms absent from every reference database — the blind spot marker-gene profiling cannot cover.",
@@ -30,7 +29,6 @@ const researchTopics = [
     citations: ["megahit", "metabat2", "checkm2", "mimag"],
   },
   {
-    icon: Shield,
     title: "AMR & virulence from reads",
     description:
       "CARD/RGI and VFDB screening of host-removed reads. A read-based hit establishes that a gene is present somewhere in the community. It does not establish which organism carries it, whether it sits on a mobile element, or whether it is expressed.",
@@ -38,7 +36,6 @@ const researchTopics = [
     citations: ["card", "vfdb"],
   },
   {
-    icon: Microscope,
     title: "Strain-level profiling",
     description:
       "inStrain profiles population microdiversity from alignments against MAGs or reference genomes. It is SNP-aware and enforces coverage thresholds, which is why its strain calls survive review where marker-based inference does not.",
@@ -46,7 +43,6 @@ const researchTopics = [
     citations: ["instrain"],
   },
   {
-    icon: Dna,
     title: "Genome annotation",
     description:
       "Prokka for structural and functional annotation of recovered genomes; InterProScan for domain assignment. Annotate only bins that clear MIMAG completeness and contamination thresholds — annotating a contaminated bin propagates the contamination into your conclusions.",
@@ -54,7 +50,6 @@ const researchTopics = [
     citations: ["prokka", "mimag"],
   },
   {
-    icon: BarChart3,
     title: "Compositional statistics",
     description:
       "phyloseq for data handling, vegan for ordination and PERMANOVA, ALDEx2 and ANCOM-BC for differential abundance. The transform you choose matters considerably more than the plotting library you choose.",
@@ -62,7 +57,6 @@ const researchTopics = [
     citations: ["phyloseq", "aldex2", "ancombc", "nearing2022"],
   },
   {
-    icon: FileText,
     title: "Reproducible reporting",
     description:
       "Versioned environments, logged provenance, deposited accessions, and a methods section naming every database release. Reproducibility is a property of the record you keep, not of the code alone.",
@@ -77,10 +71,10 @@ export default function ResearchPage() {
   );
 
   return (
-    <div className="pt-24 pb-20">
+    <div className="page-atmo pt-24 pb-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-strong mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-eyebrow mb-3">
             Beyond the core pipeline
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-5 tracking-tight">
@@ -109,14 +103,17 @@ export default function ResearchPage() {
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-16">
-          {researchTopics.map((topic) => (
+          {researchTopics.map((topic, index) => (
             <article
               key={topic.title}
               className="glass glass-hover rounded-2xl p-6 border border-border flex flex-col"
             >
-              <div className="p-3 rounded-xl bg-paper-200 border border-border-strong mb-4 w-fit">
-                <topic.icon className="w-6 h-6 text-brand" />
-              </div>
+              <p
+                className={`font-display text-4xl leading-none mb-4 tabular-nums ${NUMERAL_COLOURS[index % NUMERAL_COLOURS.length]}`}
+                aria-hidden="true"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </p>
               <h2 className="text-lg font-semibold text-foreground mb-2">
                 {topic.title}
               </h2>

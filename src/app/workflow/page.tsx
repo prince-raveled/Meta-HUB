@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Link2 } from "lucide-react";
 import { WorkflowExplorer } from "@/components/WorkflowExplorer";
-import { CodeBlock } from "@/components/CodeBlock";
+import { PipelineMetroMap } from "@/components/PipelineMetroMap";
 import { FileTree } from "@/components/FileTree";
 import { Callout } from "@/components/Callout";
-import { fullPipelineSteps, pipelineSummary } from "@/data/pipeline";
+import { fullPipelineSteps, pipelineStations, pipelineSummary } from "@/data/pipeline";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -22,10 +22,10 @@ const envSetup = [
 
 export default function WorkflowPage() {
   return (
-    <div className="pt-24 pb-20">
+    <div className="page-atmo pt-24 pb-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-strong mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-eyebrow mb-3">
             Pipeline reference
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-5 tracking-tight">
@@ -39,13 +39,8 @@ export default function WorkflowPage() {
           </p>
         </div>
 
-        <div className="mb-8 max-w-4xl">
-          <CodeBlock
-            code={pipelineSummary}
-            language="pipeline"
-            highlight={false}
-            caption="Data flows left to right. Quality control is repeated at three points because each preceding transformation can degrade the reads."
-          />
+        <div className="mb-10">
+          <PipelineMetroMap steps={pipelineStations} summary={pipelineSummary} />
         </div>
 
         <div className="max-w-3xl mb-10">

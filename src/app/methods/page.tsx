@@ -67,10 +67,10 @@ function Section({
 
 export default function MethodsPage() {
   return (
-    <div className="pt-24 pb-24">
+    <div className="page-atmo pt-24 pb-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <header className="max-w-3xl mb-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-strong mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-eyebrow mb-3">
             Reproducibility record
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-5 tracking-tight">
@@ -156,8 +156,8 @@ md5sum -c checksums.md5`}
               title="Software manifest"
               lede="A metagenomic result is a function of the software that produced it. These are the versions this workflow was executed with."
             >
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full min-w-[560px] text-sm">
+              <div className="overflow-hidden rounded-xl border border-border">
+                <table className="stack-table w-full text-sm">
                   <thead>
                     <tr className="bg-surface border-b border-border">
                       <th scope="col" className="text-left p-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -183,13 +183,13 @@ md5sum -c checksums.md5`}
                         <td className="p-3 font-medium text-foreground whitespace-nowrap">
                           {tool.name}
                         </td>
-                        <td className="p-3 font-mono text-[13px] text-brand-strong whitespace-nowrap">
+                        <td data-label="Version" className="p-3 font-mono text-[13px] text-brand-strong whitespace-nowrap">
                           {tool.version}
                         </td>
-                        <td className="p-3 font-mono text-[12px] text-muted-foreground">
+                        <td data-label="Channel" className="p-3 font-mono text-[12px] text-muted-foreground">
                           {tool.channel}
                         </td>
-                        <td className="p-3 text-foreground/90">{tool.role}</td>
+                        <td data-label="Role" className="p-3 text-foreground/90">{tool.role}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -311,8 +311,8 @@ done`}
               title="QC acceptance criteria"
               lede="Thresholds decided before looking at results. Gates chosen after seeing the data are not quality control — they are selection."
             >
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full min-w-[680px] text-sm">
+              <div className="overflow-hidden rounded-xl border border-border">
+                <table className="stack-table w-full text-sm">
                   <thead>
                     <tr className="bg-surface border-b border-border">
                       <th scope="col" className="text-left p-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -338,11 +338,11 @@ done`}
                         <td className="p-3 font-medium text-foreground">
                           {check.metric}
                         </td>
-                        <td className="p-3 text-foreground/90">{check.target}</td>
-                        <td className="p-3 text-muted-foreground">
+                        <td data-label="Target" className="p-3 text-foreground/90">{check.target}</td>
+                        <td data-label="Investigate if" className="p-3 text-muted-foreground">
                           {check.investigateIf}
                         </td>
-                        <td className="p-3 font-mono text-[12px] text-muted-foreground">
+                        <td data-label="Where to look" className="p-3 font-mono text-[12px] text-muted-foreground">
                           {check.source}
                         </td>
                       </tr>
@@ -472,7 +472,7 @@ anova(betadisper(d, metadata$condition))`}
             >
               <div className="rounded-xl border border-border-strong bg-ink-600/[0.04] overflow-hidden">
                 <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-border-strong bg-ink-600/[0.05]">
-                  <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-strong">
+                  <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brass-800">
                     <Package className="w-3.5 h-3.5" aria-hidden="true" />
                     Draft — verify before submission
                   </span>

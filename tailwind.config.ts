@@ -1,77 +1,35 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Warm ink and aged paper, lifted by three period pigments.
+ * Two themes over one set of role names.
  *
- * The accents are chosen to sit naturally beside sepia — antique brass,
- * oxblood, and verdigris are all desaturated, aged colours, so they add life
- * without breaking the vintage register the way a saturated hue would.
+ * Every colour is a CSS variable holding an "R G B" triplet, defined per theme
+ * in src/app/globals.css, so opacity modifiers like `bg-primary/10` keep
+ * working. A scale step names a role, not a lightness: `ink-700` is body text,
+ * `paper-100` is the page ground, `brass-700` is accent text that must clear
+ * 4.5:1. Each theme picks its own value for every role, which is why the ~400
+ * call sites needed no edits when the dark theme arrived.
+ *
+ * Dark (default) — the lab: blue-black ground, cool grey ink, and
+ * bioluminescent accents.
+ * Light — the original print look: warm ink and aged paper.
  *
  * Each accent carries a job rather than decorating:
- *   brass      — interactive and emphatic: links, marks, key figures
- *   oxblood    — hazard: cautions and pitfalls
- *   verdigris  — confirmation: checkpoints and practice notes
- *
- * The `-700` step of each clears 4.5:1 on paper and is the floor for text.
+ *   brass      — interactive and emphatic. Dark: cyan.  Light: antique brass.
+ *   oxblood    — hazard: cautions, pitfalls. Dark: rose. Light: oxblood.
+ *   verdigris  — confirmation: checkpoints, practice notes. Dark: lime.
+ *                Light: verdigris.
  */
 
-const ink = {
-  950: "#0d0c0a", // code surfaces
-  900: "#16150f", // headings, primary fills
-  800: "#201e18",
-  700: "#2b2822", // body text
-  600: "#3d3931",
-  500: "#5a554a", // secondary copy — 6.6:1 on paper
-  400: "#6f6a5e", // small labels — 4.8:1 on paper
-  300: "#8f8879", // decorative / large text only
-  200: "#b3ac9b",
-  100: "#cfc8b6",
-};
+const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+const scale = (name: string, steps: number[]) =>
+  Object.fromEntries(steps.map((step) => [step, v(`${name}-${step}`)]));
 
-const paper = {
-  50: "#fbf9f3", // raised surfaces
-  100: "#f5f2e9", // page ground
-  200: "#ece8db", // recessed bands
-  300: "#e0dacb", // hairlines
-  400: "#d0c9b6", // stronger rules
-};
-
-/** Antique brass — gilt lettering, foil stamping. 700 is 4.7:1 on paper. */
-const brass = {
-  900: "#4a3612",
-  800: "#6b4c1c",
-  700: "#8a6524",
-  600: "#a67c3d",
-  500: "#bd9455",
-  400: "#d0ae78",
-  300: "#e3cda6",
-  200: "#f0e4cb",
-  100: "#f7f0e2",
-};
-
-/** Oxblood — bookbinding leather, red ink. 700 is 6.8:1 on paper. */
-const oxblood = {
-  900: "#4a1d16",
-  800: "#6b2a20",
-  700: "#8c3a2e",
-  600: "#a84c3d",
-  500: "#c06855",
-  300: "#e5c4bb",
-  200: "#f2ded8",
-  100: "#f9eeea",
-};
-
-/** Verdigris — patinated copper, oxidised brass. 700 is 5.3:1 on paper. */
-const verdigris = {
-  900: "#1e3b36",
-  800: "#2b524b",
-  700: "#3d6b63",
-  600: "#4f8479",
-  500: "#6b9f93",
-  300: "#b8d4cd",
-  200: "#d9e8e4",
-  100: "#eef5f3",
-};
+const ink = scale("ink", [950, 900, 800, 700, 600, 500, 400, 300, 200, 100]);
+const paper = scale("paper", [50, 100, 200, 300, 400]);
+const brass = scale("brass", [900, 800, 700, 600, 500, 400, 300, 200, 100]);
+const oxblood = scale("oxblood", [900, 800, 700, 600, 500, 300, 200, 100]);
+const verdigris = scale("verdigris", [900, 800, 700, 600, 500, 300, 200, 100]);
 
 const config: Config = {
   content: [
@@ -113,9 +71,8 @@ const config: Config = {
           ink: brass[900],
           soft: brass[100],
         },
-        /* `text-primary` marks icons and accents in brass; the primary *button*
-           overrides to solid ink in button.tsx, which stays more authoritative
-           than a gilt fill. */
+        /* `text-primary` marks icons and accents; `bg-primary` is the solid
+           primary action, with `primary-foreground` on top of it. */
         primary: {
           DEFAULT: brass[700],
           foreground: paper[50],
@@ -125,21 +82,48 @@ const config: Config = {
           foreground: paper[50],
         },
 
-        /* Section bands: barely-there tints of the three pigments. */
+        /* Section bands: barely-there tints. Their own variables, so the dark
+           theme can keep them neutral instead of inheriting an accent hue. */
         wash: {
-          sky: verdigris[100],
-          lime: brass[100],
-          mint: verdigris[100],
-          azure: brass[100],
+          sky: v("wash-sky"),
+          lime: v("wash-lime"),
+          mint: v("wash-mint"),
+          azure: v("wash-azure"),
         },
 
+        /* Code surfaces stay dark in both themes, so they get their own set
+           rather than borrowing page roles that flip between themes. */
         code: {
-          DEFAULT: ink[950],
-          head: ink[800],
-          border: ink[700],
+          DEFAULT: v("code-bg"),
+          head: v("code-head"),
+          border: v("code-border"),
+          fg: v("code-fg"),
+          bright: v("code-bright"),
+          chrome: v("code-chrome"),
+          gutter: v("code-gutter"),
+          comment: v("code-comment"),
+          operator: v("code-operator"),
+          command: v("code-command"),
+          flag: v("code-flag"),
+          variable: v("code-variable"),
+          string: v("code-string"),
+          number: v("code-number"),
+          accent: v("code-accent"),
+          ok: v("code-ok"),
         },
 
         ring: brass[600],
+
+        /* Section labels above headings: magenta in both themes. */
+        eyebrow: v("eyebrow"),
+        /* One accent per figure, for rows of stats and similar sets. */
+        highlight: {
+          cyan: v("hl-cyan"),
+          magenta: v("hl-magenta"),
+          violet: v("hl-violet"),
+          lime: v("hl-lime"),
+          amber: v("hl-amber"),
+        },
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],
@@ -147,15 +131,14 @@ const config: Config = {
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
       backgroundImage: {
-        /* Hero: a vignette warmed with a hint of brass at the crown. */
-        "band-wash":
-          "radial-gradient(ellipse 120% 90% at 50% -10%, #fdfaf1 0%, #f7f1e2 40%, #efe9d9 72%, #e8e2d1 100%)",
-        "band-rule":
-          "linear-gradient(90deg, #16150f 0%, #8a6524 40%, #3d6b63 72%, #b3ac9b 100%)",
+        "band-wash": "var(--band-wash)",
+        "band-rule": "var(--band-rule)",
+        "rule-short": "var(--rule-short)",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(43, 40, 34, 0.05)",
-        lift: "0 2px 6px rgba(43, 40, 34, 0.07), 0 10px 24px rgba(43, 40, 34, 0.06)",
+        card: "var(--shadow-card)",
+        lift: "var(--shadow-lift)",
+        glow: "var(--shadow-glow)",
       },
       borderRadius: {
         DEFAULT: "2px",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { references } from "@/data/references";
+import { SectionHeading } from "@/components/SectionHeading";
 
 /** Orientation reading — the papers worth having open while running the pipeline. */
 const FEATURED = [
@@ -12,32 +13,21 @@ const FEATURED = [
   "nearing2022",
 ];
 
-export function ReferencesSection() {
+export function ReferencesSection({ index }: { index?: string }) {
   const featured = FEATURED.map((id) =>
     references.find((r) => r.id === id)
   ).filter((r): r is NonNullable<typeof r> => Boolean(r));
 
   return (
-    <section className="py-20 sm:py-28" aria-labelledby="references-heading">
+    <section className="py-20 sm:py-28 atmo-2" aria-labelledby="references-heading">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12 max-w-2xl mx-auto">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-strong mb-3">
-            Primary literature
-          </p>
-          <h2
-            id="references-heading"
-            className="text-3xl sm:text-4xl font-bold text-foreground mb-4"
-          >
-            Start with these six
-          </h2>
-          <p className="text-lg text-foreground/90 leading-relaxed">
-            Method choices should be justified from the literature rather than
-            from tool documentation. These are the papers that shaped the
-            decisions on this site.
-          </p>
-        </div>
+        <SectionHeading id="references-heading" index={index} label="Primary literature" title="Start with these six">
+          Method choices should be justified from the literature rather than
+          from tool documentation. These are the papers that shaped the
+          decisions on this site.
+        </SectionHeading>
 
-        <div className="max-w-4xl mx-auto grid gap-4 sm:grid-cols-2 mb-10">
+        <div className="max-w-4xl grid gap-4 sm:grid-cols-2 mb-10">
           {featured.map((ref) => (
             <a
               key={ref.id}
@@ -62,7 +52,7 @@ export function ReferencesSection() {
                 </p>
               )}
               {ref.doi && (
-                <p className="text-[11px] font-mono text-brand-strong/80 mt-auto pt-1">
+                <p className="text-[11px] font-mono text-brass-800 mt-auto pt-1">
                   doi:{ref.doi}
                 </p>
               )}
@@ -70,7 +60,7 @@ export function ReferencesSection() {
           ))}
         </div>
 
-        <div className="max-w-4xl mx-auto text-center">
+        <div className="max-w-4xl">
           <Link
             href="/methods#bibliography"
             className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-brand-strong transition-colors"

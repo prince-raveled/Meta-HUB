@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
   Terminal,
@@ -20,6 +20,7 @@ import { CodeBlockList } from "@/components/CodeBlock";
 import { FileTree } from "@/components/FileTree";
 import { ParameterTable } from "@/components/ParameterTable";
 import { CitationList } from "@/components/Citation";
+import { selectStep, useActiveStep } from "@/lib/useActiveStep";
 import { cn } from "@/lib/utils";
 
 function StepSection({
@@ -57,31 +58,16 @@ interface WorkflowExplorerProps {
 }
 
 export function WorkflowExplorer({ steps, variant = "compact" }: WorkflowExplorerProps) {
-  const [activeStep, setActiveStep] = useState<string | null>(steps[0]?.id ?? null);
-
   // Deep links: /workflow#host-removal opens that step directly, so a specific
-  // stage can be cited or shared. Read on mount and follow later hash changes.
-  useEffect(() => {
-    const syncFromHash = () => {
-      const id = window.location.hash.slice(1);
-      if (id && steps.some((s) => s.id === id)) setActiveStep(id);
-    };
-    syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
-  }, [steps]);
-
-  const selectStep = useCallback((id: string) => {
-    setActiveStep(id);
-    // replaceState keeps the back button meaning "previous page", not
-    // "previous pipeline step".
-    window.history.replaceState(null, "", `#${id}`);
-  }, []);
+  // stage can be cited or shared. The selection lives in the address bar and
+  // is shared with the subway map, so the two always agree.
+  const ids = useMemo(() => steps.map((s) => s.id), [steps]);
+  const activeStep = useActiveStep(ids);
 
   const active = steps.find((s) => s.id === activeStep);
 
   return (
-    <div className="flex flex-col xl:flex-row gap-8">
+    <div id="step-explorer" className="flex flex-col xl:flex-row gap-8 scroll-mt-24">
       <div className="xl:w-[340px] shrink-0">
         <div className="flex flex-col gap-1">
           {steps.map((step, index) => (
@@ -139,10 +125,10 @@ export function WorkflowExplorer({ steps, variant = "compact" }: WorkflowExplore
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.18 }}
-              className="glass rounded-2xl p-6 sm:p-8 border border-border-strong"
+              className="glass rounded-2xl p-6 sm:p-8 border border-border-strong scroll-mt-24"
             >
               <div className="flex flex-wrap items-center gap-2 mb-4">
-                <span className="px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-primary/15 text-primary border border-primary/25">
+                <span className="px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-primary/15 text-brass-800 border border-primary/25">
                   {active.stage}
                 </span>
                 {active.environment && (

@@ -40,7 +40,7 @@ export default async function LearnArticlePage({ params }: LearnArticlePageProps
     currentIndex < learnSections.length - 1 ? learnSections[currentIndex + 1] : null;
 
   return (
-    <div className="pt-24 pb-20">
+    <div className="page-atmo pt-24 pb-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
           <Link

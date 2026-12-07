@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Github, Mail, Info } from "lucide-react";
+import { Github, Mail } from "lucide-react";
+import { GenomeRingMark } from "@/components/GenomeRingMark";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/data/site";
 import { useRevealRef } from "@/components/Reveal";
@@ -19,9 +20,7 @@ export function SupportBanner() {
 
           <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="flex gap-4 max-w-2xl">
-              <div className="shrink-0 p-2.5 rounded-lg bg-brand-soft border border-brand/25 h-fit">
-                <Info className="w-6 h-6 text-brand-strong" />
-              </div>
+              <GenomeRingMark className="mt-0.5 h-12 w-12" />
               <div>
                 <h2
                   id="support-heading"

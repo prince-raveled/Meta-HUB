@@ -14,8 +14,8 @@ interface ParameterTableProps {
 export function ParameterTable({ parameters, caption }: ParameterTableProps) {
   return (
     <figure className="my-6">
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[560px] text-sm border-collapse">
+      <div className="overflow-hidden rounded-xl border border-border">
+        <table className="stack-table w-full text-sm border-collapse">
           <caption className="sr-only">
             {caption ?? "Command-line parameters and their rationale"}
           </caption>
@@ -48,7 +48,7 @@ export function ParameterTable({ parameters, caption }: ParameterTableProps) {
                 className="border-b border-border last:border-0 align-top hover:bg-surface"
               >
                 <td className="p-3">
-                  <code className="font-mono text-[13px] text-ink-700 whitespace-nowrap">
+                  <code className="font-mono text-[13px] text-ink-700">
                     {param.flag}
                   </code>
                   {param.sensitive && (
@@ -61,10 +61,10 @@ export function ParameterTable({ parameters, caption }: ParameterTableProps) {
                     </span>
                   )}
                 </td>
-                <td className="p-3 font-mono text-[13px] text-brand-strong">
+                <td data-label="Value" className="p-3 font-mono text-[13px] text-brand-strong">
                   {param.value ?? "—"}
                 </td>
-                <td className="p-3 text-foreground/90 leading-relaxed">
+                <td data-label="Why" className="p-3 text-foreground/90 leading-relaxed">
                   {param.rationale}
                 </td>
               </tr>

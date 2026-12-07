@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { LearningPath } from "@/types";
 import { useRevealRef, REVEAL_STAGGER } from "@/components/Reveal";
+import { LevelGlyph } from "@/components/RingGlyph";
 import { cn } from "@/lib/utils";
+
+const LEVEL: Record<LearningPath["level"], 1 | 2 | 3> = {
+  beginner: 1,
+  intermediate: 2,
+  advanced: 3,
+};
 
 const accentStyles = {
   coral: {
@@ -41,15 +48,13 @@ export function LearningPathCard({ path, index = 0 }: LearningPathCardProps) {
       ref={ref}
       style={{ "--d": `${index * REVEAL_STAGGER}ms` } as React.CSSProperties}
       className={cn(
-        "reveal group glass rounded-2xl p-6 transition-colors duration-200 shadow-card",
+        "reveal group glass rounded-2xl p-6 transition-[border-color,box-shadow] duration-200 shadow-card hover:shadow-glow",
         styles.border,
         styles.glow
       )}
     >
       <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-surface border border-border">
-          <BookOpen className={cn("w-5 h-5", styles.title)} />
-        </div>
+        <LevelGlyph level={LEVEL[path.level]} className="h-12 w-12" />
         <h3 className={cn("text-xl font-semibold", styles.title)}>{path.title}</h3>
       </div>
       <ul className="space-y-3 mb-6">

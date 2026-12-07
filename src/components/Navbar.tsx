@@ -6,7 +6,8 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BacilliMark } from "@/components/BacilliMark";
+import { GenomeRingMark } from "@/components/GenomeRingMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { navLinks } from "@/data/content";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +69,7 @@ export function Navbar() {
             className="flex items-center gap-2 group"
             aria-label="MetaLearn home"
           >
-            <BacilliMark className="w-[22px] h-[22px] text-brass-700" />
+            <GenomeRingMark className="w-7 h-7" />
             <span className="font-display text-[19px] font-medium tracking-[0.02em] text-ink-900">
               MetaLearn
             </span>
@@ -95,22 +96,26 @@ export function Navbar() {
             })}
           </div>
 
-          <div className="hidden lg:block">
+          <div className="hidden lg:flex items-center gap-2">
+            <ThemeToggle />
             <Button variant="glow" size="sm" asChild>
               <Link href="/learn">Start learning</Link>
             </Button>
           </div>
 
-          <button
-            type="button"
-            className="lg:hidden p-2 rounded-lg text-foreground hover:bg-surface-strong transition-colors"
-            onClick={() => setIsMobileOpen((open) => !open)}
-            aria-expanded={isMobileOpen}
-            aria-controls="mobile-nav"
-            aria-label={isMobileOpen ? "Close menu" : "Open menu"}
-          >
-            {isMobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          <div className="flex items-center gap-1 lg:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="p-2 rounded-lg text-foreground hover:bg-surface-strong transition-colors"
+              onClick={() => setIsMobileOpen((open) => !open)}
+              aria-expanded={isMobileOpen}
+              aria-controls="mobile-nav"
+              aria-label={isMobileOpen ? "Close menu" : "Open menu"}
+            >
+              {isMobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
       </nav>
 

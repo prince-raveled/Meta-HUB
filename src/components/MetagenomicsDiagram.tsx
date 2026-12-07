@@ -2,6 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { useRevealRef } from "@/components/Reveal";
+import { ProgressGlyph } from "@/components/RingGlyph";
 
 interface MetagenomicsDiagramProps {
   steps: Array<{ id: string; label: string; description: string }>;
@@ -26,12 +27,9 @@ export function MetagenomicsDiagram({ steps }: MetagenomicsDiagramProps) {
               style={{ "--i": index } as React.CSSProperties}
             >
               <div className="glass rounded-xl p-4 text-center border border-border hover:border-brand/50 transition-colors duration-200 cursor-default">
-                <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-primary/10 border border-border-strong flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                  <span className="text-sm font-bold text-primary">
-                    {index + 1}
-                  </span>
-                </div>
+                <ProgressGlyph step={index + 1} of={steps.length} className="mx-auto mb-3 h-12 w-12" />
                 <h4 className="font-semibold text-foreground text-sm mb-1 truncate">
+                  <span className="sr-only">Step {index + 1} of {steps.length}: </span>
                   {step.label}
                 </h4>
                 <p className="text-xs text-muted-foreground line-clamp-2">
@@ -56,11 +54,12 @@ export function MetagenomicsDiagram({ steps }: MetagenomicsDiagramProps) {
             className="reveal-item flex items-center gap-4"
             style={{ "--i": index } as React.CSSProperties}
           >
-            <div className="w-10 h-10 rounded-full bg-primary/10 border border-border-strong flex items-center justify-center shrink-0">
-              <span className="text-sm font-bold text-primary">{index + 1}</span>
-            </div>
+            <ProgressGlyph step={index + 1} of={steps.length} className="h-12 w-12" />
             <div className="glass rounded-xl p-4 flex-1 border border-border">
-              <h4 className="font-semibold text-foreground">{step.label}</h4>
+              <h4 className="font-semibold text-foreground">
+                <span className="sr-only">Step {index + 1} of {steps.length}: </span>
+                {step.label}
+              </h4>
               <p className="text-sm text-muted-foreground">{step.description}</p>
             </div>
           </div>

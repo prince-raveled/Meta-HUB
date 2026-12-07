@@ -166,7 +166,7 @@ export function Bibliography({
           <section key={group.id} aria-labelledby={`bib-${group.id}`}>
             <h3
               id={`bib-${group.id}`}
-              className="text-xs font-semibold uppercase tracking-[0.15em] text-brand-strong/90 mb-1 pb-2 border-b border-border-strong"
+              className="text-xs font-semibold uppercase tracking-[0.15em] text-brass-800 mb-1 pb-2 border-b border-border-strong"
             >
               {group.label}
             </h3>

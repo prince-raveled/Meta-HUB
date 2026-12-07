@@ -73,7 +73,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
   }
 
   return (
-    <div className="pt-24 pb-20">
+    <div className="page-atmo pt-24 pb-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
           <Link
@@ -86,7 +86,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
 
           <header className="mb-12">
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-border-strong">
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-brass-800 border border-border-strong">
                 {tool.category}
               </span>
               {tool.version && (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ChevronRight, ArrowRight } from "lucide-react";
+import { ChevronRight, ArrowRight } from "lucide-react";
 import { learnSections } from "@/data/content";
 import type { Metadata } from "next";
 
@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 
 export default function LearnPage() {
   return (
-    <div className="pt-24 pb-20">
+    <div className="page-atmo pt-24 pb-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto mb-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-strong mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-eyebrow mb-3">
             Background
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-5 tracking-tight">
@@ -36,15 +36,12 @@ export default function LearnPage() {
               href={`/learn/${section.slug}`}
               className="group glass rounded-2xl p-5 border border-border hover:border-brand/50 transition-colors duration-200 flex items-center gap-4"
             >
-              <div className="p-3 rounded-xl bg-primary/10 border border-border-strong group-hover:bg-primary/20 transition-colors shrink-0 relative">
-                <BookOpen className="w-5 h-5 text-primary" />
-                <span
-                  className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-background border border-primary/30 text-[10px] font-bold text-primary flex items-center justify-center tabular-nums"
-                  aria-hidden="true"
-                >
-                  {index + 1}
-                </span>
-              </div>
+              <span
+                className="w-12 shrink-0 text-center font-display text-[1.9rem] leading-none tabular-nums text-brass-700 transition-colors group-hover:text-eyebrow"
+                aria-hidden="true"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
               <div className="flex-1 min-w-0">
                 <h2 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
                   {section.title}

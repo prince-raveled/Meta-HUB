@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
-import { Check, Copy, WrapText, Terminal } from "lucide-react";
+import { Check, Copy, Terminal } from "lucide-react";
 import { useRevealRef } from "@/components/Reveal";
 import { cn } from "@/lib/utils";
 
@@ -95,21 +95,21 @@ function tokenizeLine(line: string): Token[] {
 }
 
 /*
- * Syntax colours drawn from the page pigments, not a stock terminal theme:
- * brass for the command and its arguments, verdigris for flags, oxblood for
- * literals. Muted enough to read as aged ink on the near-black surface rather
- * than as a rainbow — weight and italic still carry part of the hierarchy.
- * Every shade clears 4.5:1 on ink-950.
+ * Syntax colours come from the `code-*` tokens, which follow the theme but
+ * never flip to a light surface: cyan commands, lime flags and magenta
+ * literals in the dark lab theme; brass, verdigris and oxblood in the light
+ * one. Weight and italic still carry part of the hierarchy, and every text
+ * shade clears 4.5:1 on its code surface in both themes.
  */
 const TOKEN_CLASS: Record<TokenKind, string> = {
-  command: "text-brass-400 font-bold",
-  flag: "text-verdigris-500",
-  variable: "text-brass-300 font-medium",
-  string: "text-paper-300 italic",
-  number: "text-oxblood-500",
-  operator: "text-ink-200",
-  plain: "text-paper-400",
-  comment: "text-ink-300 italic",
+  command: "text-code-command font-bold",
+  flag: "text-code-flag",
+  variable: "text-code-variable font-medium",
+  string: "text-code-string italic",
+  number: "text-code-number",
+  operator: "text-code-operator",
+  plain: "text-code-fg",
+  comment: "text-code-comment italic",
 };
 
 /* ------------------------------------------------------------------ */
@@ -140,7 +140,6 @@ export function CodeBlock({
   highlight = true,
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
-  const [wrapped, setWrapped] = useState(false);
 
   const lines = useMemo(() => code.split("\n"), [code]);
   const numbered = showLineNumbers ?? lines.length > 3;
@@ -180,35 +179,21 @@ export function CodeBlock({
       <div className="rounded-xl border border-code-border bg-code overflow-hidden">
         <div className="flex items-center gap-2 px-3 py-2 border-b border-code-border bg-code-head">
           <Terminal
-            className="w-3.5 h-3.5 text-ink-300 shrink-0"
+            className="w-3.5 h-3.5 text-code-comment shrink-0"
             aria-hidden="true"
           />
-          <span className="text-[11px] font-mono uppercase tracking-widest text-ink-200 truncate">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-code-chrome truncate">
             {filename ?? language}
           </span>
           <div className="ml-auto flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => setWrapped((w) => !w)}
-              className={cn(
-                "p-1.5 rounded-md transition-colors",
-                "hover:bg-paper-400/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brass-500",
-                wrapped ? "text-brass-400" : "text-ink-200 hover:text-paper-100"
-              )}
-              aria-pressed={wrapped}
-              aria-label="Toggle line wrapping"
-              title="Toggle line wrapping"
-            >
-              <WrapText className="w-3.5 h-3.5" />
-            </button>
             {showCopy && (
               <button
                 type="button"
                 onClick={handleCopy}
                 className={cn(
                   "flex items-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-medium transition-colors",
-                  "hover:bg-paper-400/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brass-500",
-                  copied ? "text-verdigris-500" : "text-ink-200 hover:text-paper-100"
+                  "hover:bg-code-fg/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-code-accent",
+                  copied ? "text-code-ok" : "text-code-chrome hover:text-code-bright"
                 )}
                 aria-label={copied ? "Copied to clipboard" : "Copy to clipboard"}
               >
@@ -223,10 +208,14 @@ export function CodeBlock({
           </div>
         </div>
 
+        {/*
+         * Long lines wrap rather than scroll sideways, and a wrapped line hangs
+         * past the line numbers so the numbering still reads. Copy takes the
+         * original text, so wrapping never changes what gets pasted.
+         */}
         <pre
           className={cn(
-            "text-xs sm:text-[13px] p-4 font-mono leading-[1.7] scrollbar-thin",
-            wrapped ? "whitespace-pre-wrap break-words" : "overflow-x-auto",
+            "text-xs sm:text-[13px] p-4 font-mono leading-[1.7] whitespace-pre-wrap",
             className
           )}
         >
@@ -234,25 +223,27 @@ export function CodeBlock({
             {lines.map((line, i) => (
               <span
                 key={i}
-                className="reveal-line block min-h-[1.7em]"
+                className="reveal-line flex min-h-[1.7em]"
                 style={{ "--i": i } as React.CSSProperties}
               >
                 {numbered && (
                   <span
-                    className="inline-block select-none text-right pr-3 text-ink-400 tabular-nums"
+                    className="shrink-0 select-none text-right pr-3 text-code-gutter tabular-nums"
                     style={{ width: gutterWidth }}
                     aria-hidden="true"
                   >
                     {i + 1}
                   </span>
                 )}
-                {tokenLines
-                  ? tokenLines[i].map((token, j) => (
-                      <span key={j} className={TOKEN_CLASS[token.kind]}>
-                        {token.text}
-                      </span>
-                    ))
-                  : <span className="text-paper-400">{line}</span>}
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  {tokenLines
+                    ? tokenLines[i].map((token, j) => (
+                        <span key={j} className={TOKEN_CLASS[token.kind]}>
+                          {token.text}
+                        </span>
+                      ))
+                    : <span className="text-code-fg">{line}</span>}
+                </span>
               </span>
             ))}
           </code>

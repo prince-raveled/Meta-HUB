@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Wrench, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { PipelineGlyph, pipelinePosition } from "@/components/RingGlyph";
+import { TOOL_STEPS } from "@/data/metroLayout";
 import { tools } from "@/data/content";
 import type { Metadata } from "next";
 
@@ -18,10 +20,10 @@ const CATEGORY_LABEL: Record<string, string> = {
 
 export default function ToolsPage() {
   return (
-    <div className="pt-24 pb-20">
+    <div className="page-atmo pt-24 pb-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto mb-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-strong mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-eyebrow mb-3">
             Tool reference
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-5 tracking-tight">
@@ -43,9 +45,7 @@ export default function ToolsPage() {
               href={`/tools/${tool.id}`}
               className="group glass rounded-2xl p-5 border border-border hover:border-brand/50 transition-colors duration-200 flex items-center gap-4"
             >
-              <div className="p-3 rounded-xl bg-primary/10 border border-border-strong group-hover:bg-primary/20 transition-colors shrink-0">
-                <Wrench className="w-5 h-5 text-primary" />
-              </div>
+              <PipelineGlyph stepIds={TOOL_STEPS[tool.id] ?? []} className="h-12 w-12" />
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <h2 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
@@ -63,6 +63,7 @@ export default function ToolsPage() {
                 <p className="text-muted-foreground text-sm mt-0.5">
                   {tool.shortDescription}
                 </p>
+                <p className="sr-only">{pipelinePosition(TOOL_STEPS[tool.id] ?? [])}</p>
               </div>
               <ChevronRight className="w-5 h-5 text-subtle group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
             </Link>

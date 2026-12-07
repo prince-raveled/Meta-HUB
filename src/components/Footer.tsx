@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
-import { BacilliMark } from "@/components/BacilliMark";
+import { GenomeRingMark } from "@/components/GenomeRingMark";
 import { navLinks } from "@/data/content";
 import { siteConfig } from "@/data/site";
 
@@ -8,12 +8,13 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-surface" role="contentinfo">
+    <footer className="relative border-t border-border bg-surface atmo-1" role="contentinfo">
+      <div aria-hidden="true" className="absolute inset-x-0 -top-px h-px bg-band-rule opacity-80" />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <BacilliMark className="w-[22px] h-[22px] text-brass-700" />
+              <GenomeRingMark className="w-7 h-7" />
               <span className="font-display text-[19px] font-medium tracking-[0.02em] text-ink-900">
                 MetaLearn
               </span>

@@ -1,9 +1,22 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { THEME_COLOR, THEME_STORAGE_KEY } from "@/lib/theme";
 import { siteConfig, siteUrl } from "@/data/site";
 import "./globals.css";
+
+/*
+ * Runs before first paint, so a visitor who chose the light theme never sees
+ * a dark frame first. Dark is the default and needs no script.
+ */
+const themeScript = `try{if(localStorage.getItem(${JSON.stringify(
+  THEME_STORAGE_KEY
+)})==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
+
+export const viewport: Viewport = {
+  themeColor: THEME_COLOR.dark,
+};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,7 +45,7 @@ export const metadata: Metadata = {
   // which broke every link preview.
   metadataBase: new URL(siteUrl),
   title: {
-    default: "MetaLearn — A Reproducible Shotgun Metagenomics Pipeline",
+    default: "MetaLearn",
     template: "%s | MetaLearn",
   },
   description:
@@ -73,7 +86,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} font-sans antialiased min-h-screen`}
       >

@@ -1,31 +1,24 @@
 import Image from "next/image";
 import { showcaseImages } from "@/data/site";
+import { SectionHeading } from "@/components/SectionHeading";
 
 /**
  * Was a WebGL sphere of images that spun on drag. It read as a graphics demo
  * rather than a reference site, so this is now a plain figure grid.
  * It is recoverable from git history if that treatment is ever wanted back.
  */
-export function VisualShowcase() {
+export function VisualShowcase({ index }: { index?: string }) {
   return (
     <section
-      className="py-20 sm:py-28 border-y border-border"
+      className="py-20 sm:py-28 border-y border-border atmo-2"
       aria-labelledby="showcase-heading"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-12">
-          <h2
-            id="showcase-heading"
-            className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] text-foreground mb-4"
-          >
-            What the reads came from
-          </h2>
-          <p className="text-lg text-muted-foreground leading-relaxed">
-            Every FASTQ in this pipeline started as a community of organisms in
-            a host. These are artistic renderings, not micrographs — a reminder
-            of the system the numbers describe.
-          </p>
-        </div>
+        <SectionHeading id="showcase-heading" index={index} title="What the reads came from">
+          Every FASTQ in this pipeline started as a community of organisms in
+          a host. These are artistic renderings, not micrographs — a reminder
+          of the system the numbers describe.
+        </SectionHeading>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {showcaseImages.map((img) => (
@@ -42,12 +35,20 @@ export function VisualShowcase() {
                * broken-image glyph.
                */}
               <div className="relative aspect-[5/6] overflow-hidden rounded-xl border border-border bg-paper-200">
+                {/*
+                 * Served as the baked WebP, not re-encoded: the optimizer's
+                 * AVIF is slow to decode, and that decode landed on the first
+                 * frame the image scrolled into, stalling the scroll. At
+                 * ~70 KB the files need no further compression, and eager
+                 * loading decodes them during page load instead.
+                 */}
                 <Image
                   src={img.src}
                   alt={img.alt}
                   fill
-                  quality={80}
-                  className="object-cover duotone"
+                  unoptimized
+                  loading="eager"
+                  className="object-cover"
                   sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
                 />
               </div>

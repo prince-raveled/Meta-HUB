@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ShieldAlert, GitCompareArrows, ClipboardCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/Callout";
 import { siteConfig } from "@/data/site";
@@ -11,21 +11,26 @@ export const metadata: Metadata = {
     "What this resource is, how it was produced, what it deliberately does not cover, and how to report an error.",
 };
 
+/** Figure numerals stand in for icons: one accent each, in a fixed order. */
+const NUMERAL_COLOURS = [
+  "text-highlight-cyan",
+  "text-highlight-magenta",
+  "text-highlight-violet",
+  "text-highlight-lime",
+] as const;
+
 const principles = [
   {
-    icon: ClipboardCheck,
     title: "Every command was run",
     description:
       "The commands, file names, sizes, runtimes, and alignment rates on this site come from an executed pipeline on a real public dataset — not from documentation examples. Where a number is quoted, it was observed.",
   },
   {
-    icon: GitCompareArrows,
     title: "Parameters carry their reasons",
     description:
       "A flag without a justification is a superstition. Every parameter is listed with why it is set that way, and flagged when changing it would change the biological result rather than just the runtime.",
   },
   {
-    icon: ShieldAlert,
     title: "Limitations are stated, not buried",
     description:
       "The worked example has n = 1 per group, uses protein-only functional profiling, and produces compositional data. Each of those constrains what may be concluded, and each is written down.",
@@ -51,10 +56,10 @@ const outOfScope = [
 
 export default function AboutPage() {
   return (
-    <div className="pt-24 pb-20">
+    <div className="page-atmo pt-24 pb-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto mb-16">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-strong mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-eyebrow mb-3">
             About this resource
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-5 tracking-tight">
@@ -83,14 +88,17 @@ export default function AboutPage() {
         </div>
 
         <div className="max-w-4xl mx-auto grid gap-6 md:grid-cols-3 mb-16">
-          {principles.map((principle) => (
+          {principles.map((principle, index) => (
             <div
               key={principle.title}
               className="glass rounded-2xl p-6 border border-border"
             >
-              <div className="p-2.5 rounded-xl bg-primary/10 border border-border-strong mb-4 w-fit">
-                <principle.icon className="w-5 h-5 text-primary" />
-              </div>
+              <p
+                className={`font-display text-4xl leading-none mb-4 tabular-nums ${NUMERAL_COLOURS[index % NUMERAL_COLOURS.length]}`}
+                aria-hidden="true"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </p>
               <h2 className="text-base font-semibold text-foreground mb-2">
                 {principle.title}
               </h2>

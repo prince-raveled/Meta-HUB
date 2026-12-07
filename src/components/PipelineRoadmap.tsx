@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { pipelineOrder, splitPhaseLabel } from "@/data/site";
 import { useRevealRef } from "@/components/Reveal";
 import { cn } from "@/lib/utils";
+import { SectionHeading } from "@/components/SectionHeading";
 
 const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
@@ -14,33 +15,22 @@ const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
  * typographically identical and the distinction lives where it belongs: an
  * italic qualifier, and the weight of the plate numeral.
  */
-export function PipelineRoadmap() {
+export function PipelineRoadmap({ index }: { index?: string }) {
   const ref = useRevealRef<HTMLOListElement>();
 
   return (
     <section
-      className="py-20 sm:py-28 bg-wash-lime"
+      className="py-20 sm:py-28 bg-wash-lime atmo-2"
       aria-labelledby="roadmap-heading"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto text-center mb-14">
-          <p className="title-card text-[11px] text-brass-700 mb-4">
-            Full Metapipeline Order
-          </p>
-          <h2
-            id="roadmap-heading"
-            className="font-display text-3xl sm:text-4xl font-medium text-ink-900 mb-4"
-          >
-            The complete analysis roadmap
-          </h2>
-          <p className="text-lg text-muted-foreground leading-relaxed">
-            Core QC and read-based profiling are covered in depth here. The
-            optional stages extend to MAG reconstruction, AMR detection, strain
-            profiling, and publication-ready visualisation.
-          </p>
-        </div>
+        <SectionHeading id="roadmap-heading" index={index} label="Full Metapipeline Order" title="The complete analysis roadmap" className="mb-14">
+          Core QC and read-based profiling are covered in depth here. The
+          optional stages extend to MAG reconstruction, AMR detection, strain
+          profiling, and publication-ready visualisation.
+        </SectionHeading>
 
-        <ol ref={ref} className="reveal max-w-4xl mx-auto border-t border-border-strong">
+        <ol ref={ref} className="reveal max-w-4xl border-t border-border-strong">
           {pipelineOrder.map((phase, index) => {
             const { name, optional } = splitPhaseLabel(phase.phase);
 

@@ -596,3 +596,11 @@ export const fullPipelineSteps: WorkflowStep[] = [
 
 export const pipelineSummary =
   "RAW FASTQ → FastQC (raw) → fastp → FastQC (trimmed) → Host removal (GRCh38) → FastQC (nohost) → MultiQC → MetaPhlAn → HUMAnN → Results";
+
+/**
+ * What the subway map needs from each step. Kept apart from the full steps so
+ * the commands, parameters and citations are not shipped to it a second time.
+ */
+export const pipelineStations = fullPipelineSteps.map(
+  ({ id, name, shortDescription, stage }) => ({ id, name, shortDescription, stage })
+);

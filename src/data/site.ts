@@ -151,19 +151,19 @@ export const scientificReferences = [
 
 export const showcaseImages = [
   {
-    src: "/images/microbiome-gut-dna.png",
+    src: "/images/microbiome-gut-dna-tint.webp",
     alt: "Translucent gut microbiome with DNA helix and colorful microbial spheres",
     title: "Gut Microbiome & Genomics",
     caption: "Shotgun metagenomics links host anatomy, microbial communities, and genomic data.",
   },
   {
-    src: "/images/microbiome-network.png",
+    src: "/images/microbiome-network-tint.webp",
     alt: "Microscopic network of cells, viruses, and branching connective tissue",
     title: "Microbial Ecosystem Depth",
     caption: "Marker-gene profiling reveals taxa, viruses, and functional potential in complex communities.",
   },
   {
-    src: "/images/microbiome-villi.png",
+    src: "/images/microbiome-villi-tint.webp",
     alt: "Coral-like villi structures with glowing cyan and yellow microbial particles",
     title: "Intestinal Landscape",
     caption: "From raw FASTQ through QC and host removal to taxonomic and functional insight.",

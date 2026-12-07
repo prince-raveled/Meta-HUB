@@ -10,7 +10,7 @@ const accentStyles = {
     border: "border-primary/25",
     glow: "",
     icon: "text-primary",
-    badge: "bg-primary/15 text-primary border-primary/25",
+    badge: "bg-primary/15 text-brass-800 border-primary/25",
   },
   amber: {
     border: "border-border-strong",
@@ -41,7 +41,7 @@ export function SystemRequirements({ tiers }: SystemRequirementsProps) {
             key={tier.id}
             style={{ "--i": index } as React.CSSProperties}
             className={cn(
-              "reveal-item glass rounded-2xl p-6 transition-colors duration-200 shadow-card",
+              "reveal-item glass rounded-2xl p-6 transition-[border-color,box-shadow] duration-200 shadow-card hover:shadow-glow",
               styles.border,
               styles.glow
             )}

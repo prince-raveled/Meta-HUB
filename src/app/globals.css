@@ -3,13 +3,257 @@
 @tailwind utilities;
 
 @layer base {
+  /*
+   * Theme roles. Colours are "R G B" triplets so Tailwind can apply opacity
+   * (see tailwind.config.ts). Both themes share one identity — bioluminescent
+   * cyan, magenta, violet and lime — on a deep-water ground (dark, the
+   * default) or a porcelain one (light, `<html data-theme="light">`).
+   *
+   * Contrast, text on the page ground:
+   *   dark  (#05080f): ink-900 18:1, ink-700 13.5:1, ink-500 9.1:1,
+   *                    ink-400 6.4:1, brass-700 (cyan) 11:1
+   *   light (#f7f9fc): ink-900 16.9:1, ink-700 9.7:1, ink-500 5.9:1,
+   *                    ink-400 5.1:1, brass-700 (cyan) 5.0:1
+   * ink-300 and below are decorative or hairline only.
+   */
   :root {
-    --background: #f5f2e9;
-    --foreground: #16150f;
-    --surface: #fbf9f3;
-    --border: #e0dacb;
-    --muted-foreground: #5a554a;
+    color-scheme: dark;
     --radius: 2px;
+
+    --ink-950: 248 251 253;
+    --ink-900: 241 245 249;
+    --ink-800: 226 232 240;
+    --ink-700: 203 213 225;
+    --ink-600: 176 190 206;
+    --ink-500: 163 179 198;
+    --ink-400: 132 150 170;
+    --ink-300: 98 116 138;
+    --ink-200: 69 86 107;
+    --ink-100: 44 58 76;
+
+    --paper-50: 11 19 34;
+    --paper-100: 5 8 15;
+    --paper-200: 16 26 44;
+    --paper-300: 29 44 64;
+    --paper-400: 43 61 86;
+
+    /* brass → cyan, the interactive accent */
+    --brass-900: 165 243 252;
+    --brass-800: 103 232 249;
+    --brass-700: 34 211 238;
+    --brass-600: 25 190 216;
+    --brass-500: 21 150 172;
+    --brass-400: 16 104 122;
+    --brass-300: 12 69 82;
+    --brass-200: 9 45 55;
+    --brass-100: 6 31 39;
+
+    /* oxblood → rose, hazard */
+    --oxblood-900: 253 208 225;
+    --oxblood-800: 251 174 203;
+    --oxblood-700: 247 138 180;
+    --oxblood-600: 242 104 159;
+    --oxblood-500: 226 80 143;
+    --oxblood-300: 82 23 50;
+    --oxblood-200: 50 14 32;
+    --oxblood-100: 36 10 24;
+
+    /* verdigris → lime, confirmation */
+    --verdigris-900: 236 252 203;
+    --verdigris-800: 217 249 157;
+    --verdigris-700: 190 242 100;
+    --verdigris-600: 163 230 53;
+    --verdigris-500: 132 204 22;
+    --verdigris-300: 38 65 15;
+    --verdigris-200: 23 39 11;
+    --verdigris-100: 14 25 10;
+
+    /* Section bands, each faintly tinted: cyan, violet, magenta. */
+    --wash-sky: 9 24 36;
+    --wash-mint: 16 15 38;
+    --wash-lime: 22 11 33;
+    --wash-azure: 9 24 36;
+
+    /* Stat figures and other one-off highlights (all clear 4.5:1). */
+    --hl-cyan: 34 211 238;
+    --hl-magenta: 244 114 208;
+    --hl-violet: 167 139 250;
+    --hl-lime: 163 230 53;
+    --hl-amber: 251 191 36;
+    --eyebrow: 244 114 208;
+
+    --code-bg: 9 15 28;
+    --code-head: 14 22 38;
+    --code-border: 30 45 66;
+    --code-fg: 214 226 234;
+    --code-bright: 241 245 249;
+    --code-chrome: 176 190 206;
+    --code-gutter: 98 116 138;
+    --code-comment: 132 150 170;
+    --code-operator: 148 166 186;
+    --code-command: 34 211 238;
+    --code-flag: 163 230 53;
+    --code-variable: 103 232 249;
+    --code-string: 240 171 252;
+    --code-number: 244 114 208;
+    --code-accent: 34 211 238;
+    --code-ok: 163 230 53;
+
+    /* Pipeline lines (subway map) and data colours (hero), as plain colours
+       because SVG strokes and canvas read them directly. */
+    --line-qc: #22d3ee;
+    --line-pre: #f472d0;
+    --line-pro: #a3e635;
+    --line-int: #fbbf24;
+    --line-set: #8b9bb0;
+    --viz-violet: #a78bfa;
+
+    /* Atmosphere: the faint coloured light behind sections (see .atmo-*). */
+    --glow-cyan: rgb(34 211 238 / 0.11);
+    --glow-magenta: rgb(244 114 208 / 0.1);
+    --glow-violet: rgb(167 139 250 / 0.1);
+    --glow-lime: rgb(163 230 53 / 0.06);
+    --rule-short: linear-gradient(90deg, #22d3ee, #f472d0);
+
+    /* The Genome Ring mark, its dark-background version. */
+    --logo-teal: #3fd0bc;
+    --logo-orange: #f5b05c;
+    --logo-blue: #7ea6f2;
+    --logo-pink: #f27d99;
+    --logo-ink: #f5f2ea;
+
+    --band-wash:
+      radial-gradient(ellipse 55% 65% at 82% 38%, rgb(34 211 238 / 0.11), transparent 70%),
+      radial-gradient(ellipse 45% 55% at 8% 0%, rgb(244 114 208 / 0.09), transparent 70%),
+      radial-gradient(ellipse 120% 90% at 50% -10%, #0b1424 0%, #05080f 70%);
+    --band-rule: linear-gradient(90deg, #22d3ee 0%, #f472d0 45%, #a3e635 75%, #2b3d56 100%);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.35), 0 10px 24px rgb(0 0 0 / 0.4);
+    --shadow-glow: 0 0 0 1px rgb(34 211 238 / 0.22), 0 14px 40px -14px rgb(34 211 238 / 0.45);
+
+    --selection-bg: #22d3ee;
+    --selection-fg: #03161c;
+    --scrollbar: 148 166 186;
+    --grain-opacity: 0.1;
+    --grain-blend: overlay;
+  }
+
+  /*
+   * Porcelain lab: cool white and slate, with the dark theme's accents
+   * deepened until they clear AA on white.
+   */
+  :root[data-theme="light"] {
+    color-scheme: light;
+
+    --ink-950: 2 6 23;
+    --ink-900: 15 23 42;
+    --ink-800: 30 41 59;
+    --ink-700: 51 65 85;
+    --ink-600: 71 85 105;
+    --ink-500: 84 97 119;
+    --ink-400: 95 107 128;
+    --ink-300: 148 163 184;
+    --ink-200: 203 213 225;
+    --ink-100: 226 232 240;
+
+    --paper-50: 255 255 255;
+    --paper-100: 247 249 252;
+    --paper-200: 238 243 249;
+    --paper-300: 226 232 240;
+    --paper-400: 203 213 225;
+
+    --brass-900: 22 78 99;
+    --brass-800: 21 94 117;
+    --brass-700: 14 116 144;
+    --brass-600: 8 145 178;
+    --brass-500: 6 182 212;
+    --brass-400: 34 211 238;
+    --brass-300: 165 243 252;
+    --brass-200: 207 250 254;
+    --brass-100: 236 254 255;
+
+    --oxblood-900: 76 5 25;
+    --oxblood-800: 136 19 55;
+    --oxblood-700: 159 18 57;
+    --oxblood-600: 190 18 60;
+    --oxblood-500: 225 29 72;
+    --oxblood-300: 254 205 211;
+    --oxblood-200: 255 228 230;
+    --oxblood-100: 255 241 242;
+
+    --verdigris-900: 26 46 5;
+    --verdigris-800: 54 83 20;
+    --verdigris-700: 63 98 18;
+    --verdigris-600: 77 124 15;
+    --verdigris-500: 101 163 13;
+    --verdigris-300: 217 249 157;
+    --verdigris-200: 236 252 203;
+    --verdigris-100: 247 254 231;
+
+    --wash-sky: 236 248 251;
+    --wash-mint: 243 241 253;
+    --wash-lime: 251 242 252;
+    --wash-azure: 236 248 251;
+
+    --hl-cyan: 14 116 144;
+    --hl-magenta: 162 28 175;
+    --hl-violet: 109 40 217;
+    --hl-lime: 77 124 15;
+    --hl-amber: 180 83 9;
+    --eyebrow: 162 28 175;
+
+    /* Code stays dark on porcelain: a slate block with the same syntax inks. */
+    --code-bg: 15 23 42;
+    --code-head: 30 41 59;
+    --code-border: 51 65 85;
+    --code-fg: 226 232 240;
+    --code-bright: 248 250 252;
+    --code-chrome: 148 163 184;
+    --code-gutter: 100 116 139;
+    --code-comment: 148 163 184;
+    --code-operator: 165 180 200;
+    --code-command: 34 211 238;
+    --code-flag: 163 230 53;
+    --code-variable: 103 232 249;
+    --code-string: 240 171 252;
+    --code-number: 244 114 208;
+    --code-accent: 34 211 238;
+    --code-ok: 163 230 53;
+
+    --line-qc: #0e7490;
+    --line-pre: #a21caf;
+    --line-pro: #4d7c0f;
+    --line-int: #b45309;
+    --line-set: #64748b;
+    --viz-violet: #6d28d9;
+
+    --glow-cyan: rgb(6 182 212 / 0.1);
+    --glow-magenta: rgb(217 70 239 / 0.08);
+    --glow-violet: rgb(139 92 246 / 0.08);
+    --glow-lime: rgb(132 204 22 / 0.08);
+    --rule-short: linear-gradient(90deg, #0e7490, #a21caf);
+
+    /* The Genome Ring mark, its light-background version. */
+    --logo-teal: #12a08e;
+    --logo-orange: #e8902f;
+    --logo-blue: #3f72d8;
+    --logo-pink: #de4f73;
+    --logo-ink: #0b1f1c;
+
+    --band-wash:
+      radial-gradient(ellipse 55% 65% at 82% 38%, rgb(6 182 212 / 0.1), transparent 70%),
+      radial-gradient(ellipse 45% 55% at 8% 0%, rgb(217 70 239 / 0.09), transparent 70%),
+      linear-gradient(180deg, #fbfcfe 0%, #f2f6fb 100%);
+    --band-rule: linear-gradient(90deg, #0e7490 0%, #a21caf 45%, #4d7c0f 75%, #cbd5e1 100%);
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05);
+    --shadow-lift: 0 2px 6px rgb(15 23 42 / 0.06), 0 12px 28px rgb(15 23 42 / 0.07);
+    --shadow-glow: 0 0 0 1px rgb(14 116 144 / 0.18), 0 14px 34px -14px rgb(14 116 144 / 0.35);
+
+    --selection-bg: #0e7490;
+    --selection-fg: #ffffff;
+    --scrollbar: 71 85 105;
+    --grain-opacity: 0.14;
+    --grain-blend: multiply;
   }
 
   * {
@@ -28,8 +272,9 @@
 
   /*
    * Film grain. An SVG turbulence tile, fixed over the whole viewport at low
-   * opacity — the single most effective vintage cue, and it costs one element
-   * with no image request. `pointer-events: none` keeps it inert.
+   * opacity — it costs one element with no image request, and
+   * `pointer-events: none` keeps it inert. Multiplied into paper in the light
+   * theme; a faint overlay in the dark one, where multiply would vanish.
    */
   body::after {
     content: "";
@@ -37,14 +282,14 @@
     inset: 0;
     z-index: 9999;
     pointer-events: none;
-    opacity: 0.32;
-    mix-blend-mode: multiply;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: var(--grain-blend);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
   }
 
   @media (prefers-reduced-motion: reduce) {
     body::after {
-      opacity: 0.2;
+      opacity: calc(var(--grain-opacity) * 0.62);
     }
   }
 
@@ -61,8 +306,8 @@
   }
 
   ::selection {
-    background-color: #16150f;
-    color: #f5f2e9;
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -113,10 +358,53 @@
     @apply bg-band-rule;
   }
 
-  /* Photography is duotoned so nothing on the page carries hue. */
-  .duotone {
-    filter: grayscale(1) contrast(1.08) brightness(1.02) sepia(0.18);
+  /*
+   * Atmospheres: faint coloured light behind a band of content, so each
+   * section has a tint of its own — like bioluminescence in deep water. Fixed
+   * sizes rather than percentages, so a very tall section does not stretch
+   * the glow into a wash. They layer over any `bg-*` colour on the element.
+   */
+  .atmo-1 {
+    background-image:
+      radial-gradient(900px 520px at 100% 0%, var(--glow-cyan), transparent 70%),
+      radial-gradient(760px 480px at 0% 100%, var(--glow-violet), transparent 70%);
   }
+
+  .atmo-2 {
+    background-image:
+      radial-gradient(900px 520px at 0% 0%, var(--glow-magenta), transparent 70%),
+      radial-gradient(760px 480px at 100% 100%, var(--glow-cyan), transparent 70%);
+  }
+
+  .atmo-3 {
+    background-image:
+      radial-gradient(900px 520px at 100% 10%, var(--glow-violet), transparent 70%),
+      radial-gradient(760px 480px at 0% 90%, var(--glow-lime), transparent 70%);
+  }
+
+  /* The same light at the top of a page, behind its heading. */
+  .page-atmo {
+    background-image:
+      radial-gradient(1000px 560px at 88% -120px, var(--glow-cyan), transparent 70%),
+      radial-gradient(800px 480px at -10% 0px, var(--glow-magenta), transparent 70%);
+    background-repeat: no-repeat;
+  }
+
+  /* A short gradient rule under section headings. */
+  .section-rule {
+    display: block;
+    width: 2.75rem;
+    height: 3px;
+    border-radius: 9999px;
+    background-image: var(--rule-short);
+  }
+
+  /*
+   * The showcase renderings carry their cyan -> violet -> magenta tint baked
+   * in (scripts/bake-showcase-tint.py). Blending it live with
+   * mix-blend-mode over the section glows made the first scroll past them
+   * hitch, so nothing is blended at runtime.
+   */
 
   /*
    * Scroll reveal. See components/Reveal.tsx.
@@ -205,9 +493,137 @@
     }
   }
 
+  /*
+   * The selected station on the subway map breathes: a halo that swells and
+   * fades. Transform and opacity only, so it stays on the compositor. With
+   * reduced motion it holds still as a soft ring.
+   */
+  @keyframes station-pulse {
+    from {
+      transform: scale(0.7);
+      opacity: 0.55;
+    }
+    to {
+      transform: scale(1.9);
+      opacity: 0;
+    }
+  }
+
+  .metro-halo {
+    pointer-events: none;
+    animation: station-pulse 1.9s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .metro-halo {
+      animation: none;
+      opacity: 0.28;
+      transform: scale(1.35);
+    }
+  }
+
+  /*
+   * The theme toggle (components/ThemeToggle): a comb jelly that glows in the
+   * dark theme — a soft cyan halo whose opacity breathes, compositor-only — and
+   * goes dim in daylight, regaining its colour on hover.
+   */
+  .organism-toggle__glow {
+    position: absolute;
+    inset: -12px;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      rgb(34 211 238 / 0.75),
+      rgb(34 211 238 / 0.28) 55%,
+      transparent 100%
+    );
+    animation: organism-glow 3.6s ease-in-out infinite;
+  }
+
+  @keyframes organism-glow {
+    0%,
+    100% {
+      opacity: 0.5;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .organism-toggle__img {
+    background: #05080f;
+    filter: saturate(1.45) brightness(1.3) contrast(1.06);
+    transition: filter 0.3s ease;
+  }
+
+  :root[data-theme="light"] .organism-toggle__glow {
+    animation: none;
+    opacity: 0;
+  }
+
+  :root[data-theme="light"] .organism-toggle__img {
+    filter: grayscale(0.9) brightness(0.78) contrast(1.1);
+  }
+
+  :root[data-theme="light"] .organism-toggle:hover .organism-toggle__img {
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .organism-toggle__glow {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+
+  /*
+   * Tables never scroll sideways. Cells wrap, and below 640px each row
+   * becomes a small card: the first cell is its title, every other cell is
+   * labelled with its column name from `data-label`.
+   */
+  .stack-table td,
+  .stack-table th {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 639px) {
+    .stack-table thead {
+      display: none;
+    }
+
+    .stack-table,
+    .stack-table tbody,
+    .stack-table tr,
+    .stack-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .stack-table tr {
+      padding: 0.75rem 0;
+    }
+
+    .stack-table td {
+      padding: 0.2rem 1rem !important;
+      text-align: left !important;
+    }
+
+    .stack-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.1rem;
+      font-family: var(--font-geist-mono), ui-monospace, monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgb(var(--ink-400));
+    }
+  }
+
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: rgba(90, 85, 74, 0.35) transparent;
+    scrollbar-color: rgb(var(--scrollbar) / 0.35) transparent;
   }
 
   .scrollbar-thin::-webkit-scrollbar {
@@ -220,11 +636,11 @@
   }
 
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: rgba(90, 85, 74, 0.3);
+    background-color: rgb(var(--scrollbar) / 0.3);
     border-radius: 2px;
   }
 
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(90, 85, 74, 0.5);
+    background-color: rgb(var(--scrollbar) / 0.5);
   }
 }

@@ -14,7 +14,7 @@ export function FileTree({ lines, title = "File structure" }: FileTreeProps) {
           {title}
         </span>
       </div>
-      <pre className="p-4 text-xs sm:text-[13px] font-mono text-foreground/80 leading-relaxed overflow-x-auto scrollbar-thin">
+      <pre className="p-4 text-xs sm:text-[13px] font-mono text-foreground/80 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
         {lines.join("\n")}
       </pre>
     </div>
